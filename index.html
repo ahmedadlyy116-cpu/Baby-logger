@@ -91,6 +91,10 @@ label.l{font-size:14px;font-weight:700;color:var(--mu);display:block;margin:10px
 .setup{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,var(--bg1),var(--bg2));overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .setup .card{max-width:480px;margin:0 auto 14px}
 .code{font-size:22px;letter-spacing:.05em;font-weight:800;word-break:break-all;text-align:center;padding:12px;border-radius:14px;background:var(--bg2)}
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav .sm{font-size:24px;padding:6px 18px;line-height:1}
+.dsel{flex:1;position:relative;text-align:center;font-weight:800;font-size:17px;padding:12px 6px;border-radius:14px;background:var(--bg2)}
+.dsel input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;padding:0;border:0}
 hr{border:0;border-top:2px dashed var(--bd);margin:14px 0}
 svg text{font-family:inherit}
 </style>
@@ -108,6 +112,8 @@ svg text{font-family:inherit}
       <label class="l">Baby name</label><input id="su-baby" maxlength="30" autocomplete="off">
       <label class="l">Dad name</label><input id="su-dad" maxlength="30" autocomplete="off">
       <label class="l">Mom name</label><input id="su-mom" maxlength="30" autocomplete="off">
+      <label class="l">Birth date</label><input type="date" id="su-bd">
+      <label class="l">Birth weight (kg)</label><input type="number" id="su-bw" step="0.01" min="0" max="10" inputmode="decimal">
       <button id="su-new" style="width:100%;margin-top:12px;min-height:56px">Create family</button>
     </div>
     <div id="su-newbox" class="hide">
@@ -124,14 +130,14 @@ svg text{font-family:inherit}
   </div>
 </div>
 <main>
-<div class="top"><div class="logo">&#128035;</div><div><h1 id="title">Baby Log</h1><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-left:auto;text-align:right;font-size:13px"></div></div>
+<div class="top"><div class="logo">&#128035;</div><div><h1 id="title">Baby Log</h1><div class="last" id="age" style="font-weight:800;color:var(--tx)"></div><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-left:auto;text-align:right;font-size:13px"></div></div>
 
 <section id="p-home">
   <div id="due"></div>
   <div class="card f">
     <div class="ch"><h2>&#127868; Feeding</h2><div class="last" id="l-feed"></div></div>
     <div class="tm" id="tm-feed">00:00</div>
-    <div class="row sides" id="sides"><button class="sd" data-sd="L">Left</button><button class="sd" data-sd="R">Right</button></div>
+    <div class="row sides" id="sides"><button class="sd" data-sd="L">Left</button><button class="sd" data-sd="R">Right</button><button class="sd" data-sd="B">Bottle</button></div>
     <div class="row"><button class="tbtn" id="b-feed" style="flex:1;background:var(--feed)">&#9654; Start</button><button class="tbtn hide" id="s-feed" style="background:var(--stop)">&#9209; Stop</button></div>
   </div>
   <div class="card s">
@@ -162,7 +168,8 @@ svg text{font-family:inherit}
     <h2 id="ftitle">&#9999;&#65039; Add manually</h2>
     <label class="l">Type</label>
     <select id="f-type"><option value="feed">Feeding</option><option value="sleep">Sleep</option><option value="diaper">Diaper</option></select>
-    <div id="sidewrap" class="hide"><label class="l">Side</label><select id="f-side"><option value="">-</option><option value="L">Left</option><option value="R">Right</option><option value="LR">Left &rarr; Right</option><option value="RL">Right &rarr; Left</option></select></div>
+    <div id="sidewrap" class="hide"><label class="l">Side</label><select id="f-side"><option value="">-</option><option value="L">Left</option><option value="R">Right</option><option value="LR">Left &rarr; Right</option><option value="RL">Right &rarr; Left</option><option value="B">Bottle</option></select></div>
+    <div id="mlwrap" class="hide"><label class="l">Bottle amount (ml)</label><input type="number" id="f-ml" inputmode="numeric" min="0" max="500"></div>
     <div id="kindwrap" class="hide"><label class="l">Diaper</label><select id="f-kind"><option value="1">#1</option><option value="2">#2</option><option value="12">#1 + #2</option></select></div>
     <label class="l" id="l-start">Start</label>
     <input type="datetime-local" id="f-start">
@@ -254,7 +261,7 @@ var COL={feed:'var(--feed)',sleep:'var(--sleep)',diaper:'var(--dip)',med:'var(--
 var KL={'1':'\ud83d\udca7 #1','2':'\ud83d\udca9 #2','12':'\ud83d\udca7\ud83d\udca9 both'};
 var editId=null,armed=null,armT=null,medEdit=null,notified={},tab='home';
 NAMES.awake='☀️ Awake';COL.awake='#f2b84b';
-function sideTxt(v){return String(v).split('').map(function(c){return c==='L'?'Left':'Right'}).join(' → ')}
+function sideTxt(v){return String(v).split('').map(function(c){return c==='L'?'Left':c==='R'?'Right':'Bottle'}).join(' → ')}
 
 /* theme */
 function applyTheme(v){if(v)document.documentElement.setAttribute('data-theme',v);else document.documentElement.removeAttribute('data-theme')}
@@ -279,7 +286,15 @@ function toast(msg,undo,extra){
   if(undo)$('undo').onclick=function(){undo();hideToast();save();render()};
   clearTimeout(toastT);toastT=setTimeout(hideToast,6000);
 }
-$('toast').onclick=function(ev){var p=ev.target.dataset.pk;if(p&&lastFeed){lastFeed.side=p;S.nextSide=p==='L'?'R':'L';save();render();hideToast()}};
+var SIDEBTN='<button class="sm" data-pk="L">Left</button><button class="sm" data-pk="R">Right</button><button class="sm" data-pk="B">Bottle</button>';
+var MLBTN='<button class="sm" data-ml="60">60</button><button class="sm" data-ml="90">90</button><button class="sm" data-ml="120">120</button><button class="sm" data-ml="150">150</button>';
+$('toast').onclick=function(ev){
+  var d=ev.target.dataset;if(!d||!lastFeed)return;
+  if(d.pk){
+    lastFeed.side=d.pk;S.nextSide=d.pk==='L'?'R':d.pk==='R'?'L':'B';save();render();
+    if(d.pk==='B')toast('Saved - how many ml?',null,MLBTN);else hideToast();
+  }else if(d.ml){lastFeed.ml=+d.ml;save();render();hideToast()}
+};
 function arm(k){armed=k;clearTimeout(armT);armT=setTimeout(function(){armed=null;render()},3000);render()}
 
 /* timers */
@@ -301,10 +316,14 @@ function stopBtn(t){
   var x=S.timers[t];if(!x)return;
   if(x.run){x.acc+=Date.now()-x.run;x.run=null}
   var en={id:uid(),by:ME(),type:t,start:x.start,end:Date.now(),dur:x.acc},snap={start:x.start,acc:x.acc,run:null,sides:x.sides},prevAwake=S.awake,prevNext=S.nextSide;
-  if(t==='feed'&&x.sides){en.side=x.sides;S.nextSide=x.sides.slice(-1)==='L'?'R':'L'}
+  if(t==='feed'&&x.sides){en.side=x.sides;var ls=x.sides.slice(-1);S.nextSide=ls==='L'?'R':ls==='R'?'L':'B'}
   if(t==='sleep')S.awake={start:en.end};
   S.entries.push(en);S.timers[t]=null;save();render();
-  lastFeed=en;toast('Saved '+NAMES[t]+(t==='feed'&&!en.side?' - which side?':' ('+durTxt(en.dur)+')'),function(){S.entries=S.entries.filter(function(y){return y!==en});S.timers[t]=snap;S.awake=prevAwake;S.nextSide=prevNext},(t==='feed'&&!en.side)?'<button class="sm" data-pk="L">Left</button><button class="sm" data-pk="R">Right</button>':'');
+  lastFeed=en;
+  var msg='Saved '+NAMES[t]+(t==='feed'&&!en.side?' - which side?':(t==='feed'&&en.side.indexOf('B')>=0?' - how many ml?':' ('+durTxt(en.dur)+')'));
+  var xtra='';
+  if(t==='feed'&&!en.side)xtra=SIDEBTN;else if(t==='feed'&&en.side.indexOf('B')>=0)xtra=MLBTN;
+  toast(msg,function(){S.entries=S.entries.filter(function(y){return y!==en});S.timers[t]=snap;S.awake=prevAwake;S.nextSide=prevNext},xtra);
 }
 $('b-feed').onclick=function(){mainBtn('feed')};
 $('b-sleep').onclick=function(){mainBtn('sleep')};
@@ -451,14 +470,14 @@ $('meds').onclick=medClick;$('medmgr').onclick=medClick;
 function typeUI(){
   var t=$('f-type').value;
   $('endwrap').classList.toggle('hide',t==='diaper'||t==='med');
-  $('kindwrap').classList.toggle('hide',t!=='diaper');$('sidewrap').classList.toggle('hide',t!=='feed');
+  $('kindwrap').classList.toggle('hide',t!=='diaper');$('sidewrap').classList.toggle('hide',t!=='feed');$('mlwrap').classList.toggle('hide',t!=='feed');
   $('l-start').textContent=(t==='diaper'||t==='med')?'Time':'Start';
 }
 $('f-type').onchange=typeUI;
 function resetForm(){
   editId=null;$('ftitle').textContent='\u270f\ufe0f Add manually';$('f-type').disabled=false;
   $('f-type').innerHTML='<option value="feed">Feeding</option><option value="sleep">Sleep</option><option value="diaper">Diaper</option>';
-  $('f-start').value=loc(Date.now());$('f-end').value='';$('f-cancel').classList.add('hide');typeUI();
+  $('f-start').value=loc(Date.now());$('f-end').value='';$('f-cancel').classList.add('hide');$('f-ml').value='';typeUI();
 }
 $('f-cancel').onclick=resetForm;
 $('f-save').onclick=function(){
@@ -468,8 +487,8 @@ $('f-save').onclick=function(){
   if(hasEnd&&e&&e<s){toast('End is before start');return}
   if(editId){
     var x=S.entries.filter(function(y){return y.id===editId})[0];
-    if(x){x.start=s;if(hasEnd){x.end=e||null;delete x.dur}if(t==='diaper')x.kind=$('f-kind').value;if(t==='feed')x.side=$('f-side').value||undefined}
-  }else S.entries.push({id:uid(),by:ME(),type:t,start:s,end:hasEnd?(e||null):undefined,kind:t==='diaper'?$('f-kind').value:undefined,side:t==='feed'?($('f-side').value||undefined):undefined});
+    if(x){x.start=s;if(hasEnd){x.end=e||null;delete x.dur}if(t==='diaper')x.kind=$('f-kind').value;if(t==='feed'){x.side=$('f-side').value||undefined;x.ml=+$('f-ml').value||undefined}}
+  }else S.entries.push({id:uid(),by:ME(),type:t,start:s,end:hasEnd?(e||null):undefined,kind:t==='diaper'?$('f-kind').value:undefined,side:t==='feed'?($('f-side').value||undefined):undefined,ml:t==='feed'?(+$('f-ml').value||undefined):undefined});
   save();resetForm();render();toast('Saved \u2713');
 };
 function startEdit(id){
@@ -478,43 +497,46 @@ function startEdit(id){
   editId=id;$('ftitle').textContent='\u270f\ufe0f Edit entry';
   $('f-type').innerHTML='<option value="'+x.type+'">'+NAMES[x.type]+(x.name?' - '+esc(x.name):'')+'</option>';
   $('f-type').disabled=true;typeUI();
-  $('f-start').value=loc(x.start);$('f-end').value=x.end?loc(x.end):'';if(x.kind)$('f-kind').value=x.kind;$('f-side').value=x.side||'';
+  $('f-start').value=loc(x.start);$('f-end').value=x.end?loc(x.end):'';if(x.kind)$('f-kind').value=x.kind;$('f-side').value=x.side||'';$('f-ml').value=x.ml||'';
   $('f-cancel').classList.remove('hide');
 }
+$('hist').onchange=function(ev){if(ev.target.id==='hd'&&ev.target.value){histDay=ev.target.value;ev.target.blur();renderHist()}};
 $('hist').onclick=function(ev){
   var t=ev.target;
-  if(t.dataset.sl){var pp=t.dataset.sl.split('|'),en2=S.entries.filter(function(y){return y.id===pp[0]})[0];if(en2){en2.side=pp[1];save();render()}}
+  if(t.dataset.nav){var nd=dayShift(histDay,+t.dataset.nav);if(nd<=dayKey(Date.now())){histDay=nd;renderHist()}}
+  else if(t.dataset.sl){var pp=t.dataset.sl.split('|'),en2=S.entries.filter(function(y){return y.id===pp[0]})[0];if(en2){en2.side=pp[1];save();render()}}
   else if(t.dataset.e)startEdit(t.dataset.e);
   else if(t.dataset.x){if(armed==='e'+t.dataset.x){var xid=t.dataset.x;armed=null;S.entries=S.entries.filter(function(y){return y.id!==xid});save();render()}else arm('e'+t.dataset.x)}
 };
 
 /* history */
+var histDay=dayKey(Date.now());
+function dayShift(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d.getTime())}
+function dayTitle(k){
+  var t=dayKey(Date.now()),d=new Date(k+'T12:00:00'),s='';
+  try{s=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}catch(e){}
+  var pre=k===t?'Today \u00b7 ':k===dayShift(t,-1)?'Yesterday \u00b7 ':'';
+  return pre+s;
+}
 function renderHist(){
-  var list=S.entries.slice().sort(function(a,b){return b.start-a.start});
-  if(!list.length){$('hist').innerHTML='<div class="last">Nothing logged yet.</div>';return}
-  var h='',cur='',days=0,hidden=false;
+  if(document.activeElement&&document.activeElement.id==='hd')return;
+  var today=dayKey(Date.now());
+  var h='<div class="dnav"><button class="sm ghost" data-nav="-1">&lsaquo;</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>&rsaquo;</button></div>';
+  var st=dayStats(histDay),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
+  h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
+  var list=S.entries.filter(function(e){return dayKey(e.start)===histDay}).sort(function(a,b){return b.start-a.start});
+  if(!list.length)h+='<div class="last" style="margin-top:10px">Nothing logged this day.</div>';
   list.forEach(function(e){
-    var k=dayKey(e.start);
-    if(k!==cur){
-      cur=k;days++;
-      if(days>7&&!showAll){hidden=true;return}
-      var st=dayStats(k),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
-      h+='<div class="day">'+dayLabel(k,e.start)+'</div><div class="sum">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
-    }
-    if(days>7&&!showAll)return;
-    var line=NAMES[e.type]+(e.type==='diaper'&&e.kind?' '+KL[e.kind]:'')+(e.type==='feed'&&e.side?' ('+sideTxt(e.side)+')':'')+(e.name?' - '+esc(e.name):'')+(e.type==='med'&&e.slot!==undefined?' (dose '+(e.slot+1)+')':'');
+    var line=NAMES[e.type]+(e.type==='diaper'&&e.kind?' '+KL[e.kind]:'')+(e.type==='feed'&&e.side?' ('+sideTxt(e.side)+(e.ml?', '+e.ml+' ml':'')+')':'')+(e.name?' - '+esc(e.name):'')+(e.type==='med'&&e.slot!==undefined?' (dose '+(e.slot+1)+')':'');
     var sub=hm(e.start);
     if(e.end){sub+=' - '+hm(e.end)+' ('+durTxt(eDur(e))+')'}
-    var bn=byName(e);if(bn)sub+=' · '+bn;
-    var sd=(e.type==='feed'&&!e.side)?'<div style="margin-top:6px">Side: <button class="sm ghost" data-sl="'+e.id+'|L">Left</button> <button class="sm ghost" data-sl="'+e.id+'|R">Right</button></div>':'';
+    var bn=byName(e);if(bn)sub+=' \u00b7 '+bn;
+    var sd=(e.type==='feed'&&!e.side)?'<div style="margin-top:6px">Side: <button class="sm ghost" data-sl="'+e.id+'|L">Left</button> <button class="sm ghost" data-sl="'+e.id+'|R">Right</button> <button class="sm ghost" data-sl="'+e.id+'|B">Bottle</button></div>':'';
     h+='<div class="h"><span class="dot" style="background:'+COL[e.type]+'"></span><div class="i"><div>'+line+'</div><div class="s">'+sub+'</div>'+sd+'</div>'+
     '<button class="sm ghost" data-e="'+e.id+'">Edit</button><button class="sm ghost'+(armed==='e'+e.id?' armed':'')+'" data-x="'+e.id+'">'+(armed==='e'+e.id?'Sure?':'&times;')+'</button></div>';
   });
-  if(hidden)h+='<button class="sm ghost" id="more" style="width:100%;margin-top:10px">Show older days</button>';
   $('hist').innerHTML=h;
-  var mb=$('more');if(mb)mb.onclick=function(){showAll=true;render()};
 }
-
 /* helpers + charts */
 var showAll=false;
 function dayStats(k){
@@ -724,7 +746,7 @@ $('su-go').onclick=function(){
   if(!newCode)return;
   try{
     localStorage.setItem('babylog.me.'+newCode,suMe);
-    localStorage.setItem('babylog.profile.init',JSON.stringify({baby:$('su-baby').value.trim(),dad:$('su-dad').value.trim(),mom:$('su-mom').value.trim()}));
+    localStorage.setItem('babylog.profile.init',JSON.stringify({baby:$('su-baby').value.trim(),dad:$('su-dad').value.trim(),mom:$('su-mom').value.trim(),bd:$('su-bd').value||'',bw:$('su-bw').value||''}));
   }catch(e){}
   useFamily(newCode);
 };
@@ -741,6 +763,8 @@ function buildFamily(){
   '<label class="l">Baby name</label><input id="fp-baby" maxlength="30" autocomplete="off">'+
   '<label class="l">Dad name</label><input id="fp-dad" maxlength="30" autocomplete="off">'+
   '<label class="l">Mom name</label><input id="fp-mom" maxlength="30" autocomplete="off">'+
+  '<label class="l">Birth date</label><input type="date" id="fp-bd">'+
+  '<label class="l">Birth weight (kg)</label><input type="number" id="fp-bw" step="0.01" min="0" max="10" inputmode="decimal">'+
   '<button class="sm" id="fp-save" style="margin-top:10px">Save names</button>'+
   '<label class="l" style="margin-top:14px">This phone belongs to</label>'+
   '<div class="row" id="fp-me"><button class="sd" data-me="dad"></button><button class="sd" data-me="mom"></button></div>'+
@@ -756,12 +780,24 @@ function renderFamily(){
   chips[0].textContent='\ud83d\udc68 '+(p.dad||'Dad');chips[1].textContent='\ud83d\udc69 '+(p.mom||'Mom');
   markChips($('fp-me'),m);
   if(!$('famcard').contains(document.activeElement)){
-    $('fp-baby').value=p.baby||'';$('fp-dad').value=p.dad||'';$('fp-mom').value=p.mom||'';
+    $('fp-baby').value=p.baby||'';$('fp-dad').value=p.dad||'';$('fp-mom').value=p.mom||'';$('fp-bd').value=p.bd||'';$('fp-bw').value=p.bw||'';
   }
   var lv=$('fam-leave');lv.textContent=armed==='leave'?'Sure?':'Leave on this phone';lv.classList.toggle('armed',armed==='leave');
 }
+function ageText(p){
+  if(!p.bd)return '';
+  var b=new Date(p.bd+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);
+  var days=Math.round((n-b)/864e5);if(!(days>=0))return '';
+  var w=Math.floor(days/7),r=days%7,t;
+  if(days===0)t='Born today';
+  else if(w===0)t=days+(days===1?' day old':' days old');
+  else t=w+(w===1?' week':' weeks')+(r?' '+r+(r===1?' day':' days'):'')+' \u00b7 '+days+' days';
+  if(p.bw)t+=' \u00b7 born '+p.bw+' kg';
+  return t;
+}
 function renderHeader(){
   var p=pf();
+  $('age').textContent=ageText(p);
   $('title').textContent=p.baby?'Baby '+p.baby:'Baby Log';
   var d='';try{d=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}catch(e){}
   $('today-date').textContent='Activity log \u00b7 '+d;
@@ -809,7 +845,7 @@ $('famcard').onclick=function(ev){
     if(armed==='leave'){try{localStorage.removeItem(CODE_KEY)}catch(e){}location.reload()}
     else arm('leave');
   }else if(id==='fp-save'){
-    S.profile={baby:$('fp-baby').value.trim(),dad:$('fp-dad').value.trim(),mom:$('fp-mom').value.trim()};
+    S.profile={baby:$('fp-baby').value.trim(),dad:$('fp-dad').value.trim(),mom:$('fp-mom').value.trim(),bd:$('fp-bd').value||'',bw:$('fp-bw').value||''};
     persist();
     if(SYNC.on)setDoc(profDoc(),clean(S.profile)).catch(fail);
     toast('Saved');render();
