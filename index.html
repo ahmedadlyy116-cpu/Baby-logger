@@ -16,7 +16,7 @@ setTimeout(function(){if(!window.__babyStarted)showErr('the app did not start. C
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Baby Log">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Noto+Sans+Arabic:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg1:#fff6ee;--bg2:#f1f1fb;--card:#fff;--tx:#3d3557;--mu:#80789b;--bd:#eee7f4;--ac:#6f77dd;--navon:rgba(111,119,221,.14);
 --feed:#e9843f;--sleep:#6f77dd;--dip:#2fae86;--med:#dd6c9a;--stop:#9a93b5;--d1:#2fae86;--d2:#ffb84d;--d12:#b28dff;--bad:#e5484d;
@@ -27,7 +27,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 :root[data-theme="dark"]{--bg1:#1b1830;--bg2:#14152a;--card:#25223f;--tx:#efeafc;--mu:#a29cc4;--bd:#38345a;--sh:0 4px 14px rgba(0,0,0,.4);--feed:#c96d2f;--sleep:#5b63c4;--dip:#238f6c;--med:#c05583;color-scheme:dark}
 *{box-sizing:border-box}
 html{min-height:100%}
-body{margin:0;min-height:100vh;background:#fff6ee;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--tx);font:18px Nunito,ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:600}
+body{margin:0;min-height:100vh;background:#fff6ee;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--tx);font:18px Nunito,'Noto Sans Arabic',ui-rounded,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:600}
 main{max-width:520px;margin:0 auto;padding:12px 14px 110px}
 .top{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#ffd3a8,#ffb3d1);display:flex;align-items:center;justify-content:center;font-size:24px}
@@ -101,6 +101,7 @@ label.l{font-size:14px;font-weight:700;color:var(--mu);display:block;margin:10px
 .ct{font-size:18px;font-weight:800}
 .cs{font-size:13px;color:var(--mu);margin:2px 0 8px;font-weight:600}
 .toast input{width:84px;padding:8px;border-radius:12px;border:0;background:#fff;color:#3d3557;font:inherit}
+html[dir=rtl] .cbox svg,html[dir=rtl] .code,html[dir=rtl] input[type=number],html[dir=rtl] input[type=time],html[dir=rtl] input[type=date]{direction:ltr}
 hr{border:0;border-top:2px dashed var(--bd);margin:14px 0}
 svg text{font-family:inherit}
 </style>
@@ -136,7 +137,7 @@ svg text{font-family:inherit}
   </div>
 </div>
 <main>
-<div class="top"><div class="logo">&#128035;</div><div><h1 id="title">Baby Log</h1><div class="last" id="age" style="font-weight:800;color:var(--tx)"></div><div class="last" id="wline" style="font-weight:700"></div><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-left:auto;text-align:right;font-size:13px"></div></div>
+<div class="top"><div class="logo">&#128035;</div><div><h1 id="title">Baby Log</h1><div class="last" id="age" style="font-weight:800;color:var(--tx)"></div><div class="last" id="wline" style="font-weight:700"></div><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-inline-start:auto;text-align:end;font-size:13px"></div></div>
 
 <section id="p-home">
   <div id="due"></div>
@@ -180,11 +181,12 @@ svg text{font-family:inherit}
     <label class="l">Type</label>
     <select id="f-type"><option value="feed">Feeding</option><option value="sleep">Sleep</option><option value="diaper">Diaper</option></select>
     <div id="sidewrap" class="hide"><label class="l">Side</label><select id="f-side"><option value="">-</option><option value="L">Left</option><option value="R">Right</option><option value="LR">Left &rarr; Right</option><option value="RL">Right &rarr; Left</option><option value="B">Bottle</option></select></div>
+    <div id="notewrap"><label class="l">Note</label><input id="f-note" maxlength="140" autocomplete="off"></div>
     <div id="mlwrap" class="hide"><label class="l">Bottle amount (ml)</label><input type="number" id="f-ml" inputmode="numeric" min="0" max="500"></div>
     <div id="kindwrap" class="hide"><label class="l">Diaper</label><select id="f-kind"><option value="1">#1</option><option value="2">#2</option><option value="12">#1 + #2</option></select></div>
-    <label class="l" id="l-start">Start</label>
+    <label class="l" id="l-start">Start time</label>
     <input type="datetime-local" id="f-start">
-    <div id="endwrap"><label class="l">End</label><input type="datetime-local" id="f-end"></div>
+    <div id="endwrap"><label class="l">End time</label><input type="datetime-local" id="f-end"></div>
     <div class="row" style="margin-top:12px"><button id="f-save" style="flex:1">Save</button><button id="f-cancel" class="ghost hide">Cancel</button></div>
   </div>
   <div class="card m">
@@ -206,11 +208,17 @@ svg text{font-family:inherit}
     <h2 style="margin-bottom:6px">&#128190; Backup</h2>
     <div class="last" style="margin-bottom:10px">Save a copy of all records to a file, or load a backup file (records already here are kept, nothing is duplicated).</div>
     <div class="row"><button class="sm" id="bk-export">Export backup</button><button class="sm ghost" id="bk-import">Import backup</button></div>
+    <div class="row" style="margin-top:10px"><button class="sm" id="rp-btn">Doctor report (last 14 days)</button></div>
     <input type="file" id="bk-file" accept=".json,application/json" class="hide">
   </div>
   <div class="card">
     <h2 style="margin-bottom:8px">&#127769; Look</h2>
-    <select id="theme"><option value="">Automatic</option><option value="light">Day</option><option value="dark">Night (dim)</option></select>
+    <select id="theme"><option value="">Automatic</option><option value="light">Day</option><option value="dark">Night (dim)</option><option value="time">Night schedule</option></select>
+    <div id="nightbox" class="hide"><label class="l">Night starts</label><input type="time" id="nf"><label class="l">Night ends</label><input type="time" id="nt"></div>
+    <label class="l">Language</label>
+    <select id="langsel"><option value="en">English</option><option value="ar">عربي</option></select>
+    <label class="l">Screen while a timer runs</label>
+    <select id="wakesel"><option value="1">Stay on</option><option value="0">Normal</option></select>
   </div>
 </section>
 </main>
@@ -225,7 +233,7 @@ svg text{font-family:inherit}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,deleteDoc,onSnapshot,query,where,getDocs} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={
   apiKey:"AIzaSyDW5YYk15jGoVT8rzFYo7Wagk7cLJPOhZ8",
   authDomain:"baby-logger-d0142.firebaseapp.com",
@@ -241,12 +249,51 @@ let fdb;
 try{fdb=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
 catch(e){fdb=initializeFirestore(fbApp,{})}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+
+/* ===== language (English / Egyptian Arabic) ===== */
+let LANG='en';try{LANG=localStorage.getItem('babylog.lang')==='ar'?'ar':'en'}catch(e){}
+const LOC=LANG==='ar'?'ar-EG-u-nu-latn':undefined;
+const EXACT={'Home':'الرئيسية','History':'السجل','Charts':'الرسوم','More':'المزيد','Start':'ابدأ','Stop':'وقّف','Pause':'وقّف شوية','Resume':'كمّل','Dad':'بابا','Mom':'ماما','Left':'شمال','Right':'يمين','Bottle':'ببرونة','Both':'الاتنين','both':'الاتنين','Add':'ضيف','Save':'احفظ','Cancel':'إلغاء','Copy':'انسخ','Share':'شارك','Join':'انضم','Continue':'كمّل','Edit':'عدّل','Undo':'تراجع','Given':'اتاخد','OK':'تمام','Reload':'حدّث','Type':'النوع','Time':'الوقت','Side':'الجهة','Day':'نهار','Automatic':'تلقائي','Shared':'متزامن','Backup':'نسخة احتياطية','Language':'اللغة','Look':'الشكل','ml':'مل','Sure?':'متأكد؟'};
+const PHR={'Baby Log family code: ':'كود عيلة سجل البيبي: ','Baby Log':'سجل البيبي','Baby name':'اسم البيبي','Dad name':'اسم الأب','Mom name':'اسم الأم','Birth date':'تاريخ الميلاد','Birth weight (kg)':'وزن الولادة (كجم)','Current weight (kg)':'الوزن الحالي (كجم)','Create a new family':'اعمل عيلة جديدة','Create family':'اعمل العيلة','Your family code. Send it to the other phone:':'كود عيلتك. ابعته للتليفون التاني:','Join with a code':'انضم بكود','I am':'أنا','Our family':'عيلتنا','This phone belongs to':'التليفون ده بتاع','Family code':'كود العيلة','Anyone with this code can see and add to the log. Share it only with family.':'أي حد معاه الكود يقدر يشوف ويضيف في السجل. ابعته للعيلة بس.','Leave on this phone':'اخرج من العيلة على التليفون ده','Save names':'احفظ البيانات','Feeding paused':'الرضاعة وقفت مؤقتاً','Feeding':'رضاعة','Sleeping now':'نايم دلوقتي','Sleep':'نوم','Awake window':'فترة الصحيان','Awake since ':'صاحي من ','Starts when sleep ends':'بيبدأ لما النوم يخلص','Awake':'صحيان','Tummy time':'وقت على البطن','Tummy':'بطن','Diapers':'حفاضات','Diaper change':'تغيير الحفاضة','Diaper':'حفاضة','Medicine due':'ميعاد دواء','My medicines':'أدويتي','Medicine name':'اسم الدواء','Medicine':'الأدوية','Meds ':'أدوية ','Feed ':'رضاعة ','Last: ':'آخر مرة: ','Nothing yet':'لسه مفيش','Running since ':'شغّال من ','Paused':'واقف مؤقتاً','#1 = pee, #2 = poop':'#1 = بول، #2 = براز','Add medicine':'ضيف دواء','Times per day':'عدد المرات في اليوم','First dose':'أول جرعة','Last dose (others spaced evenly)':'آخر جرعة (والباقي متوزع بالتساوي)','Edit medicine':'عدّل الدواء','No medicines yet. Add one below.':'مفيش أدوية لسه. ضيف واحد تحت.','Alerts work only while this page is open.':'التنبيهات بتشتغل والصفحة مفتوحة بس.','Enable alerts':'فعّل التنبيهات','x/day':' مرات في اليوم',' to ':' لـ ',' at ':' الساعة ','given ':'اتاخد ','late ':'متأخر ','Add manually':'ضيف يدوي','Edit entry':'عدّل التسجيل','Start time':'وقت البداية','End time':'وقت النهاية','Bottle amount (ml)':'كمية الببرونة (مل)','Left → Right':'شمال ← يمين','Right → Left':'يمين ← شمال','Nothing logged this day.':'مفيش تسجيلات في اليوم ده.','Load older':'حمّل الأقدم','(from previous day)':'(من اليوم اللي فات)','(dose ':'(جرعة ','Side: ':'الجهة: ','both:':'الاتنين:','Today':'النهاردة','Yesterday':'إمبارح','Last 7 days':'آخر 7 أيام','Last 14 days':'آخر 14 يوم','Last 30 days':'آخر 30 يوم','Bar = total time that day, under it = number of feeds. Average: ':'العمود = مجموع الوقت في اليوم، وتحته عدد الرضعات. المتوسط: ',' feeds, ':' رضعات، ',' per day':' في اليوم','Bar = total sleep that day, under it = number of sleeps. Average: ':'العمود = مجموع النوم في اليوم، وتحته عدد النومات. المتوسط: ','Bar = total time that day, under it = number of sessions. Average: ':'العمود = مجموع الوقت في اليوم، وتحته عدد الجلسات. المتوسط: ','Changes per day. ':'عدد التغييرات في اليوم. ',' both. Average: ':' الاتنين. المتوسط: ','Red line = now. Faded bar = timer still running. Diaper dots: ':'الخط الأحمر = دلوقتي. العمود الباهت = التايمر لسه شغّال. نقط الحفاضة: ',' all doses taken ':' كل الجرعات اتاخدت ',' some ':' بعضها ',' missed':' فاتت ','No medicines set yet':'مفيش أدوية متضافة','Saved - how many ml?':'اتحفظ - كام مل؟','Saved':'اتحفظ',' - which side?':' - أنهي جهة؟',' - how many ml?':' - كام مل؟','Choose Dad or Mom first':'اختار بابا ولا ماما الأول','Write the baby name':'اكتب اسم البيبي','This code looks too short':'الكود ده قصير أوي','Copy failed, select it by hand':'النسخ فشل، حدده بإيدك','Copied':'اتنسخ','Pick a start time':'اختار وقت البداية','End is before start':'النهاية قبل البداية','Write the medicine name':'اكتب اسم الدواء','Last dose must be after first dose':'آخر جرعة لازم تبقى بعد أول جرعة','Type the amount in ml':'اكتب الكمية بالمل','Imported ':'اتستورد ',' entries':' تسجيل','This file is not a valid backup':'الملف ده مش نسخة احتياطية صحيحة','Backup downloaded':'النسخة اتنزلت','New version ready':'نسخة جديدة جاهزة','Could not load older records':'مقدرتش أحمّل التسجيلات الأقدم','Offline - will sync':'مفيش نت - هيتزامن بعدين','Connecting...':'بيتصل...','Sync problem':'مشكلة في التزامن','Save a copy of all records to a file, or load a backup file (records already here are kept, nothing is duplicated).':'احفظ نسخة من كل التسجيلات في ملف، أو حمّل ملف نسخة احتياطية (اللي موجود هنا بيفضل، ومفيش تكرار).','Export backup':'صدّر نسخة','Import backup':'استورد نسخة','Night (dim)':'ليل (هادي)','Screen while a timer runs':'الشاشة وقت التايمر','Stay on':'فاضلة منوّرة','Normal':'عادي','Born today':'اتولد النهاردة',' days old':' يوم',' day old':' يوم',' weeks':' أسابيع',' week':' أسبوع',' days':' يوم',' day':' يوم','Born ':'الولادة ','Now ':'دلوقتي ',' - Log':' - سجل','Baby ':'بيبي '};
+Object.assign(PHR,{'Night schedule':'جدول الليل','Night starts':'بداية الليل','Night ends':'نهاية الليل','Weight':'الوزن','Doctor report (last 14 days)':'تقرير للدكتور (آخر 14 يوم)','Doctor report':'تقرير للدكتور','Share day':'شارك اليوم','Report downloaded':'التقرير اتنزل','kg, from birth to the latest':'كجم، من الولادة لآخر وزن','Add the current weight in More to see the chart':'ضيف الوزن الحالي من المزيد عشان الرسم يظهر','- Left ':'- شمال ',', Right ':'، يمين ',', Bottle ':'، ببرونة ','report':'تقرير'});
+Object.assign(EXACT,{'Note':'ملاحظة'});
+const PK=Object.keys(PHR).sort(function(a,b){return b.length-a.length});
+function trText(s){
+  if(LANG!=='ar'||s===undefined||s===null||s==='')return s;
+  s=String(s);
+  var m=s.match(/^([^A-Za-z]*)([\s\S]*?)(\s*)$/);
+  if(m&&EXACT[m[2]]!==undefined)return m[1]+EXACT[m[2]]+m[3];
+  for(var i=0;i<PK.length;i++){if(s.indexOf(PK[i])>=0)s=s.split(PK[i]).join(PHR[PK[i]])}
+  s=s.replace(/(\d) ?AM\b/g,'$1 ص').replace(/(\d) ?PM\b/g,'$1 م').replace(/(\d)h\b/g,'$1 س').replace(/(\d) ?min\b/g,'$1 د').replace(/(\d)m\b/g,'$1 د').replace(/(\d) ?kg\b/g,'$1 كجم').replace(/(\d) ?ml\b/g,'$1 مل');
+  s=s.replace(/(\d[^()|·]*?) ago\b/g,'من $1').replace(/just now/g,'دلوقتي');
+  return s;
+}
+function trHTML(h){
+  if(LANG!=='ar'||!h)return h;
+  return String(h).split(/(<[^>]*>)/).map(function(c,i){
+    if(i%2===1)return c.replace(/(placeholder|title)="([^"]*)"/g,function(_,a,v){return a+'="'+trText(v)+'"'});
+    return c?trText(c):c;
+  }).join('');
+}
+if(LANG==='ar'){
+  (function(){
+    var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+    Object.defineProperty(Element.prototype,'innerHTML',{get:d.get,set:function(v){d.set.call(this,trHTML(v))},configurable:true});
+    var t=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+    Object.defineProperty(Node.prototype,'textContent',{get:t.get,set:function(v){t.set.call(this,this.nodeType===1?trText(v):v)},configurable:true});
+    document.documentElement.setAttribute('dir','rtl');document.documentElement.setAttribute('lang','ar');
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];
+    while((n=w.nextNode())){if(n.parentNode&&n.parentNode.tagName!=='SCRIPT'&&n.nodeValue.trim())list.push(n)}
+    list.forEach(function(x){x.nodeValue=trText(x.nodeValue)});
+    document.querySelectorAll('[placeholder]').forEach(function(e){e.setAttribute('placeholder',trText(e.getAttribute('placeholder')))});
+  })();
+}
 (function(){
 window.__babyStarted=true;
 var KEY='babylog.v2.'+(FAMILY||'none'),TKEY='babylog.theme';
 var S={entries:[],meds:[],timers:{feed:null,sleep:null}};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.entries)S=p}}catch(e){}
-var SYNC={on:false,db:null,ro:false,remote:{},remoteState:'',unsynced:{},del:{},timer:null,busy:false,again:false,dirty:false,loaded:false,migrated:false};
+var SYNC={on:false,db:null,ro:false,remote:{},remoteState:'',unsynced:{},del:{},timer:null,busy:false,again:false,dirty:false,loaded:false,migrated:false,older:{},days:{},floor:0,cut:0};
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){
   persist();
@@ -275,9 +322,19 @@ NAMES.awake='☀️ Awake';COL.awake='#f2b84b';NAMES.tummy='🤸 Tummy time';COL
 function sideTxt(v){return String(v).split('').map(function(c){return c==='L'?'Left':c==='R'?'Right':'Bottle'}).join(' → ')}
 
 /* theme */
-function applyTheme(v){if(v)document.documentElement.setAttribute('data-theme',v);else document.documentElement.removeAttribute('data-theme')}
-try{var th=localStorage.getItem(TKEY)||'';applyTheme(th);$('theme').value=th}catch(e){}
+var NF='21:00',NT='06:00',curTheme='';
+try{NF=localStorage.getItem('babylog.nf')||NF;NT=localStorage.getItem('babylog.nt')||NT}catch(e){}
+function isNight(){var d=new Date(),m=d.getHours()*60+d.getMinutes(),a=tmin(NF),b=tmin(NT);return a>b?(m>=a||m<b):(m>=a&&m<b)}
+function applyTheme(v){
+  curTheme=v;var x=v==='time'?(isNight()?'dark':'light'):v;
+  if(x)document.documentElement.setAttribute('data-theme',x);else document.documentElement.removeAttribute('data-theme');
+  $('nightbox').classList.toggle('hide',v!=='time');
+}
+try{var th=localStorage.getItem(TKEY)||'';$('nf').value=NF;$('nt').value=NT;applyTheme(th);$('theme').value=th}catch(e){}
 $('theme').onchange=function(){var v=$('theme').value;applyTheme(v);try{localStorage.setItem(TKEY,v)}catch(e){}};
+$('nf').onchange=function(){NF=$('nf').value||NF;try{localStorage.setItem('babylog.nf',NF)}catch(e){}applyTheme(curTheme)};
+$('nt').onchange=function(){NT=$('nt').value||NT;try{localStorage.setItem('babylog.nt',NT)}catch(e){}applyTheme(curTheme)};
+setInterval(function(){if(curTheme==='time')applyTheme('time')},60000);
 
 /* tabs */
 function showTab(t){
@@ -301,7 +358,7 @@ var SIDEBTN='<button class="sm" data-pk="L">Left</button><button class="sm" data
 var MLBTN='<button class="sm" data-ml="60">60</button><button class="sm" data-ml="90">90</button><button class="sm" data-ml="120">120</button><button class="sm" data-ml="150">150</button><input id="ml-in" type="number" inputmode="numeric" placeholder="ml" min="0" max="500"><button class="sm" data-mlsave="1">OK</button>';
 $('toast').addEventListener('focusin',function(){clearTimeout(toastT)});
 $('toast').onclick=function(ev){
-  var d=ev.target.dataset;if(!d||!lastFeed)return;
+  var d=ev.target.dataset;if(d&&d.reload){location.reload();return}if(!d||!lastFeed)return;
   if(d.pk){
     lastFeed.side=d.pk;S.nextSide=d.pk==='L'?'R':d.pk==='R'?'L':'B';save();render();
     if(d.pk==='B')toast('Saved - how many ml?',null,MLBTN,true);else hideToast();
@@ -315,14 +372,16 @@ function arm(k){armed=k;clearTimeout(armT);armT=setTimeout(function(){armed=null
 function elapsed(t){var x=S.timers[t];return x?x.acc+(x.run?Date.now()-x.run:0):0}
 function mainBtn(t){
   var x=S.timers[t];
+  var startingSleep=(t==='sleep')&&(!x||!x.run);
   if(!x){
     var now=Date.now();
     S.timers[t]={start:now,acc:0,run:now};
     if(t==='feed')S.timers.feed.sides=S.nextSide||'';
-    if(t==='sleep'&&S.awake){S.entries.push({id:uid(),by:ME(),type:'awake',start:S.awake.start,end:now,dur:now-S.awake.start});S.awake=null}
+    if(t==='sleep'){var ls=lastSleepEnd();if(ls&&!S.entries.some(function(e){return e.type==='awake'&&e.start===ls.end})){S.entries.push({id:'aw'+ls.id,by:ME(),type:'awake',start:ls.end,end:now,dur:now-ls.end})}}
   }
   else if(x.run){x.acc+=Date.now()-x.run;x.run=null}
   else x.run=Date.now();
+  if(startingSleep){var fx=S.timers.feed;if(fx&&fx.run){fx.acc+=Date.now()-fx.run;fx.run=null;toast('Feeding paused')}}
   save();render();
 }
 function stopBtn(t){
@@ -330,7 +389,6 @@ function stopBtn(t){
   if(x.run){x.acc+=Date.now()-x.run;x.run=null}
   var en={id:uid(),by:ME(),type:t,start:x.start,end:Date.now(),dur:x.acc},snap={start:x.start,acc:x.acc,run:null,sides:x.sides},prevAwake=S.awake,prevNext=S.nextSide;
   if(t==='feed'&&x.sides){en.side=x.sides;var ls=x.sides.slice(-1);S.nextSide=ls==='L'?'R':ls==='R'?'L':'B'}
-  if(t==='sleep')S.awake={start:en.end};
   S.entries.push(en);S.timers[t]=null;save();render();
   lastFeed=en;
   var msg='Saved '+NAMES[t]+(t==='feed'&&!en.side?' - which side?':(t==='feed'&&en.side.indexOf('B')>=0?' - how many ml?':' ('+durTxt(en.dur)+')'));
@@ -361,8 +419,10 @@ function renderSides(){
   var cs=S.timers.feed?(S.timers.feed.sides||'').slice(-1):(S.nextSide||'');
   var sb=$('sides').children;for(var i=0;i<sb.length;i++)sb[i].classList.toggle('on',sb[i].dataset.sd===cs);
 }
+function lastSleepEnd(){var best=null,nw=Date.now();S.entries.forEach(function(e){if(e.type==='sleep'&&e.end&&e.end<=nw&&(!best||e.end>best.end))best=e});return best}
 function renderAwake(){
-  $('l-awake').textContent=S.awake?'Awake since '+hm(S.awake.start):(S.timers.sleep?'Sleeping now':'Starts when sleep ends');
+  var ls=S.timers.sleep?null:lastSleepEnd();
+  $('l-awake').textContent=S.timers.sleep?'Sleeping now':(ls?'Awake since '+hm(ls.end):'Starts when sleep ends');
 }
 function eDur(e){return e.dur!=null?e.dur:(e.end?e.end-e.start:0)}
 
@@ -431,7 +491,7 @@ function checkAlerts(){
     var key=k+x.m.id+x.s.i;
     if(notified[key])return;
     notified[key]=1;beep();
-    try{if('Notification' in window&&Notification.permission==='granted')new Notification('Medicine due',{body:x.m.name+' - '+fmin(x.s.min)})}catch(e){}
+    try{if('Notification' in window&&Notification.permission==='granted')new Notification(trText('Medicine due'),{body:x.m.name+' - '+trText(fmin(x.s.min))})}catch(e){}
   });
 }
 function notifBtn(){
@@ -486,13 +546,13 @@ function typeUI(){
   var t=$('f-type').value;
   $('endwrap').classList.toggle('hide',t==='diaper'||t==='med');
   $('kindwrap').classList.toggle('hide',t!=='diaper');$('sidewrap').classList.toggle('hide',t!=='feed');$('mlwrap').classList.toggle('hide',t!=='feed');
-  $('l-start').textContent=(t==='diaper'||t==='med')?'Time':'Start';
+  $('l-start').textContent=(t==='diaper'||t==='med')?'Time':'Start time';
 }
 $('f-type').onchange=typeUI;
 function resetForm(){
   editId=null;$('ftitle').textContent='\u270f\ufe0f Add manually';$('f-type').disabled=false;
   $('f-type').innerHTML='<option value="feed">Feeding</option><option value="sleep">Sleep</option><option value="tummy">Tummy time</option><option value="diaper">Diaper</option>';
-  $('f-start').value=loc(Date.now());$('f-end').value='';$('f-cancel').classList.add('hide');$('f-ml').value='';typeUI();
+  $('f-start').value=loc(Date.now());$('f-end').value='';$('f-cancel').classList.add('hide');$('f-ml').value='';$('f-note').value='';typeUI();
 }
 $('f-cancel').onclick=resetForm;
 $('f-save').onclick=function(){
@@ -502,8 +562,8 @@ $('f-save').onclick=function(){
   if(hasEnd&&e&&e<s){toast('End is before start');return}
   if(editId){
     var x=S.entries.filter(function(y){return y.id===editId})[0];
-    if(x){x.start=s;if(hasEnd){x.end=e||null;delete x.dur}if(t==='diaper')x.kind=$('f-kind').value;if(t==='feed'){x.side=$('f-side').value||undefined;x.ml=+$('f-ml').value||undefined}}
-  }else S.entries.push({id:uid(),by:ME(),type:t,start:s,end:hasEnd?(e||null):undefined,kind:t==='diaper'?$('f-kind').value:undefined,side:t==='feed'?($('f-side').value||undefined):undefined,ml:t==='feed'?(+$('f-ml').value||undefined):undefined});
+    if(x){x.start=s;if(hasEnd){x.end=e||null;delete x.dur}if(t==='diaper')x.kind=$('f-kind').value;if(t==='feed'){x.side=$('f-side').value||undefined;x.ml=+$('f-ml').value||undefined}x.note=$('f-note').value.trim()||undefined}
+  }else S.entries.push({id:uid(),by:ME(),type:t,start:s,end:hasEnd?(e||null):undefined,kind:t==='diaper'?$('f-kind').value:undefined,side:t==='feed'?($('f-side').value||undefined):undefined,ml:t==='feed'?(+$('f-ml').value||undefined):undefined,note:$('f-note').value.trim()||undefined});
   save();resetForm();render();toast('Saved \u2713');
 };
 function startEdit(id){
@@ -512,13 +572,15 @@ function startEdit(id){
   editId=id;$('ftitle').textContent='\u270f\ufe0f Edit entry';
   $('f-type').innerHTML='<option value="'+x.type+'">'+NAMES[x.type]+(x.name?' - '+esc(x.name):'')+'</option>';
   $('f-type').disabled=true;typeUI();
-  $('f-start').value=loc(x.start);$('f-end').value=x.end?loc(x.end):'';if(x.kind)$('f-kind').value=x.kind;$('f-side').value=x.side||'';$('f-ml').value=x.ml||'';
+  $('f-start').value=loc(x.start);$('f-end').value=x.end?loc(x.end):'';if(x.kind)$('f-kind').value=x.kind;$('f-side').value=x.side||'';$('f-ml').value=x.ml||'';$('f-note').value=x.note||'';
   $('f-cancel').classList.remove('hide');
 }
 $('hist').onchange=function(ev){if(ev.target.id==='hd'&&ev.target.value){histDay=ev.target.value;ev.target.blur();renderHist()}};
 $('hist').onclick=function(ev){
   var t=ev.target;
-  if(t.dataset.nav){var nd=dayShift(histDay,+t.dataset.nav);if(nd<=dayKey(Date.now())){histDay=nd;renderHist()}}
+  if(t.id==='share-day'){shareText(dayText(histDay))}
+  else if(t.id==='load-older'){loadOlder()}
+  else if(t.dataset.nav){var nd=dayShift(histDay,+t.dataset.nav);if(nd<=dayKey(Date.now())){histDay=nd;renderHist()}}
   else if(t.dataset.sl){var pp=t.dataset.sl.split('|'),en2=S.entries.filter(function(y){return y.id===pp[0]})[0];if(en2){en2.side=pp[1];save();render()}}
   else if(t.dataset.e)startEdit(t.dataset.e);
   else if(t.dataset.x){if(armed==='e'+t.dataset.x){var xid=t.dataset.x;armed=null;S.entries=S.entries.filter(function(y){return y.id!==xid});save();render()}else arm('e'+t.dataset.x)}
@@ -529,37 +591,83 @@ var histDay=dayKey(Date.now());
 function dayShift(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d.getTime())}
 function dayTitle(k){
   var t=dayKey(Date.now()),d=new Date(k+'T12:00:00'),s='';
-  try{s=d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}catch(e){}
+  try{s=d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})}catch(e){}
   var pre=k===t?'Today \u00b7 ':k===dayShift(t,-1)?'Yesterday \u00b7 ':'';
   return pre+s;
 }
 function renderHist(){
   if(document.activeElement&&document.activeElement.id==='hd')return;
   var today=dayKey(Date.now());
-  var h='<div class="dnav"><button class="sm ghost" data-nav="-1">&lsaquo;</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>&rsaquo;</button></div>';
+  if(SYNC.on&&SYNC.floor&&new Date(histDay+'T00:00:00').getTime()<SYNC.floor&&!SYNC.days[histDay])loadDay(histDay);
+  var h='<div class="dnav"><button class="sm ghost" data-nav="-1">'+(LANG==='ar'?'&rsaquo;':'&lsaquo;')+'</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>'+(LANG==='ar'?'&lsaquo;':'&rsaquo;')+'</button></div>';
   var st=dayStats(histDay),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
   h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
-  var list=S.entries.filter(function(e){return dayKey(e.start)===histDay}).sort(function(a,b){return b.start-a.start});
+  h+='<button class="sm ghost" id="share-day" style="margin-top:8px">Share day</button>';
+  var rg0=dayRange(histDay);
+  var list=S.entries.filter(function(e){return dayKey(e.start)===histDay||(e.type==='sleep'&&e.end&&e.start<rg0[0]&&e.end>rg0[0])}).sort(function(a,b){return b.start-a.start});
   if(!list.length)h+='<div class="last" style="margin-top:10px">Nothing logged this day.</div>';
   list.forEach(function(e){
     var line=NAMES[e.type]+(e.type==='diaper'&&e.kind?' '+KL[e.kind]:'')+(e.type==='feed'&&e.side?' ('+sideTxt(e.side)+(e.ml?', '+e.ml+' ml':'')+')':'')+(e.name?' - '+esc(e.name):'')+(e.type==='med'&&e.slot!==undefined?' (dose '+(e.slot+1)+')':'');
+    if(e.type==='sleep'&&e.start<rg0[0])line+=' (from previous day)';
     var sub=hm(e.start);
     if(e.end){sub+=' - '+hm(e.end)+' ('+durTxt(eDur(e))+')'}
     var bn=byName(e);if(bn)sub+=' \u00b7 '+bn;
     var sd=(e.type==='feed'&&!e.side)?'<div style="margin-top:6px">Side: <button class="sm ghost" data-sl="'+e.id+'|L">Left</button> <button class="sm ghost" data-sl="'+e.id+'|R">Right</button> <button class="sm ghost" data-sl="'+e.id+'|B">Bottle</button></div>':'';
-    h+='<div class="h"><span class="dot" style="background:'+COL[e.type]+'"></span><div class="i"><div>'+line+'</div><div class="s">'+sub+'</div>'+sd+'</div>'+
+    h+='<div class="h"><span class="dot" style="background:'+COL[e.type]+'"></span><div class="i"><div>'+line+'</div><div class="s">'+sub+'</div>'+(e.note?'<div class="s">\ud83d\udcdd '+esc(e.note)+'</div>':'')+sd+'</div>'+
     '<button class="sm ghost" data-e="'+e.id+'">Edit</button><button class="sm ghost'+(armed==='e'+e.id?' armed':'')+'" data-x="'+e.id+'">'+(armed==='e'+e.id?'Sure?':'&times;')+'</button></div>';
   });
+  if(SYNC.on&&SYNC.floor)h+='<button class="sm ghost" id="load-older" style="width:100%;margin-top:12px">Load older ('+new Date(SYNC.floor).toLocaleDateString(LOC,{day:'numeric',month:'short'})+')</button>';
   $('hist').innerHTML=h;
 }
 /* helpers + charts */
 var showAll=false;
+function dayRange(k){var a=new Date(k+'T00:00:00'),b=new Date(a.getTime());b.setDate(b.getDate()+1);return [a.getTime(),b.getTime()]}
+function dayText(k){
+  var st=dayStats(k),p=pf(),L=[],d=new Date(k+'T12:00:00'),ds='';
+  try{ds=d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})}catch(e){}
+  L.push('Baby '+(p.baby||'')+' - '+ds);
+  var sd={L:0,R:0,B:0};
+  S.entries.forEach(function(e){if(e.type==='feed'&&dayKey(e.start)===k&&e.side)String(e.side).split('').forEach(function(c){if(sd[c]!==undefined)sd[c]++})});
+  L.push('Feeding: '+st.fc+' ('+durTxt(st.fm)+')'+(st.fc?' - Left '+sd.L+', Right '+sd.R+', Bottle '+sd.B+(st.ml?' ('+st.ml+' ml)':''):''));
+  L.push('Sleep: '+st.sc+' ('+durTxt(st.sm)+')');
+  L.push('Tummy time: '+st.tc+' ('+durTxt(st.tm)+')');
+  L.push('Diapers: '+(st.d['1']+st.d['2']+st.d['12']+st.d.u)+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')');
+  var ex=expMeds();if(ex)L.push('Medicine: '+st.mt+'/'+ex);
+  S.entries.filter(function(e){return e.note&&dayKey(e.start)===k}).sort(function(a,b){return a.start-b.start}).forEach(function(e){L.push('- '+hm(e.start)+' '+NAMES[e.type]+': '+e.note)});
+  return trText(L.join('\n'));
+}
+function reportText(days){
+  var p=pf(),L=[],a=ageText(p),w=weightText(p);
+  L.push('Baby '+(p.baby||'')+' - report');
+  if(a)L.push(a);if(w)L.push(w);
+  L.push('');
+  var sts=[];
+  for(var i=0;i<days;i++){
+    var k=dayKey(Date.now()-i*864e5),st=dayStats(k),d=new Date(k+'T12:00:00'),ds='';
+    try{ds=d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})}catch(e){}
+    sts.push(st);
+    var ex=expMeds();
+    L.push(ds+': Feed '+st.fc+' ('+durTxt(st.fm)+(st.ml?', bottle '+st.ml+' ml':'')+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+(st.d['1']+st.d['2']+st.d['12']+st.d.u)+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:''));
+    S.entries.filter(function(e){return e.note&&dayKey(e.start)===k}).sort(function(x,y){return x.start-y.start}).forEach(function(e){L.push('   - '+hm(e.start)+' '+NAMES[e.type]+': '+e.note)});
+  }
+  L.push('');
+  var av=function(f){var c=0,t=0;sts.forEach(function(x){var v=f(x);if(v>0){c++;t+=v}});return c?t/c:0};
+  L.push('Average per day: Feed '+Math.round(av(function(x){return x.fc}))+' ('+durTxt(av(function(x){return x.fm}))+') | Sleep '+durTxt(av(function(x){return x.sm}))+' | Diaper '+av(function(x){return x.d['1']+x.d['2']+x.d['12']+x.d.u}).toFixed(1));
+  var wh=(p.wh||[]).slice().sort(function(x,y){return x.d<y.d?-1:1});
+  if(wh.length||p.bw){L.push('');L.push('Weight (kg):');if(p.bw&&p.bd)L.push('  '+p.bd+': '+p.bw+' (birth)');wh.forEach(function(x){L.push('  '+x.d+': '+x.w)})}
+  return trText(L.join('\n'));
+}
 function dayStats(k){
-  var r={fc:0,fm:0,sc:0,sm:0,ac:0,am:0,tc:0,tm:0,d:{'1':0,'2':0,'12':0,u:0},mt:0,any:false};
+  var r={fc:0,fm:0,sc:0,sm:0,ac:0,am:0,tc:0,tm:0,ml:0,d:{'1':0,'2':0,'12':0,u:0},mt:0,any:false};
   S.entries.forEach(function(e){
+    if(e.type==='sleep'&&e.end&&e.end>e.start){
+      var rg=dayRange(k),ov=Math.min(e.end,rg[1])-Math.max(e.start,rg[0]);
+      if(ov>0){r.sm+=eDur(e)*ov/(e.end-e.start);if(dayKey(e.start)===k)r.sc++;r.any=true}
+      return;
+    }
     if(dayKey(e.start)!==k)return;
     r.any=true;
-    if(e.type==='feed'){r.fc++;r.fm+=eDur(e)}
+    if(e.type==='feed'){r.fc++;r.fm+=eDur(e);r.ml+=e.ml||0}
     else if(e.type==='sleep'){r.sc++;r.sm+=eDur(e)}
     else if(e.type==='diaper'){r.d[e.kind||'u']++}
     else if(e.type==='tummy'){r.tc++;r.tm+=eDur(e)}
@@ -569,9 +677,9 @@ function dayStats(k){
   return r;
 }
 function expMeds(){return S.meds.reduce(function(a,m){return a+m.perDay},0)}
-function dayLabel(k,ts){var t=dayKey(Date.now());return k===t?'Today':k===dayKey(Date.now()-864e5)?'Yesterday':new Date(ts).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}
+function dayLabel(k,ts){var t=dayKey(Date.now());return k===t?'Today':k===dayKey(Date.now()-864e5)?'Yesterday':new Date(ts).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})}
 function fmtD(ms){var m=Math.round(ms/60000);return m<60?m+'m':(m/60).toFixed(1)+'h'}
-var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var WD=LANG==='ar'?['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function barSvg(keys,stacks,colors,top,subs,n){
   var W=340,H=190,pt=26,pb=subs?50:34,bw=W/n,fs=n<=7?13:n<=14?10:8,mx=0;
   stacks.forEach(function(st){var t=st.reduce(function(a,b){return a+b},0);if(t>mx)mx=t});if(!mx)mx=1;
@@ -607,6 +715,29 @@ function todayChart(){
   ['feed','sleep','tummy'].forEach(function(t){var x=S.timers[t];if(x&&x.start<t1){var x1=px(Math.max(x.start,t0)),x2=px(now);o+='<rect x="'+x1+'" y="'+(rows[t]-10)+'" width="'+Math.max(4,x2-x1)+'" height="20" rx="4" fill="'+cols[t]+'" opacity=".45"/>'}});
   var nx=px(now);o+='<line x1="'+nx+'" x2="'+nx+'" y1="6" y2="166" stroke="var(--bad)" stroke-width="2"/>';
   return cbox('\ud83c\udf1e Today',sub,o+'</svg><div class="cs" style="margin:6px 0 0">Red line = now. Faded bar = timer still running. Diaper dots: <span style="color:var(--d1)">\u25cf</span> #1 <span style="color:var(--d2)">\u25cf</span> #2 <span style="color:var(--d12)">\u25cf</span> both</div>');
+}
+function weightBox(){
+  var p=pf(),pts=[];
+  if(p.bw&&p.bd)pts.push({t:new Date(p.bd+'T12:00:00').getTime(),w:+p.bw});
+  (p.wh||[]).forEach(function(x){pts.push({t:new Date(x.d+'T12:00:00').getTime(),w:+x.w})});
+  pts=pts.filter(function(x){return x.w>0&&x.t>0}).sort(function(a,b){return a.t-b.t});
+  if(!pts.length)return cbox('\u2696\ufe0f Weight','Add the current weight in More to see the chart','');
+  var W=340,H=200,L=40,R=16,T=26,B=40,mn=Infinity,mx=-Infinity;
+  pts.forEach(function(x){if(x.w<mn)mn=x.w;if(x.w>mx)mx=x.w});
+  if(mx-mn<0.3){mn-=0.3;mx+=0.3}
+  var t0=pts[0].t,t1=pts[pts.length-1].t;if(t1===t0)t1=t0+864e5;
+  function X(t){return L+(t-t0)/(t1-t0)*(W-L-R)}
+  function Y(w){return H-B-(w-mn)/(mx-mn)*(H-B-T)}
+  var o='<svg viewBox="0 0 340 200" width="100%">';
+  [mn,mx].forEach(function(v){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--bd)" stroke-dasharray="3 4"/><text x="'+(L-4)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="var(--mu)">'+v.toFixed(1)+'</text>'});
+  var d='';pts.forEach(function(x,i){d+=(i?'L':'M')+X(x.t)+' '+Y(x.w)});
+  if(pts.length>1)o+='<path d="'+d+'" fill="none" stroke="var(--dip)" stroke-width="3" stroke-linejoin="round"/>';
+  pts.forEach(function(x,i){
+    o+='<circle cx="'+X(x.t)+'" cy="'+Y(x.w)+'" r="5" fill="var(--dip)"/><text x="'+X(x.t)+'" y="'+(Y(x.w)-10)+'" font-size="12" font-weight="700" text-anchor="middle" fill="var(--tx)">'+x.w+'</text>';
+    var an=pts.length>1&&i===0?'start':(pts.length>1&&i===pts.length-1?'end':'middle');
+    o+='<text x="'+X(x.t)+'" y="'+(H-B+18)+'" font-size="10" text-anchor="'+an+'" fill="var(--mu)">'+new Date(x.t).toLocaleDateString(LOC,{day:'numeric',month:'short'})+'</text>';
+  });
+  return cbox('\u2696\ufe0f Weight','kg, from birth to the latest',o+'</svg>');
 }
 function renderCharts(){
   var n=+$('range').value,ks=[],ds=[],st=[];
@@ -645,6 +776,7 @@ function renderCharts(){
   });
   m+='</svg>';
   h+=cbox('\ud83d\udc8a Medicine',ex?'<span style="color:var(--dip)">\u25cf</span> all doses taken <span style="color:#ffb84d">\u25cf</span> some <span style="color:var(--bad)">\u25cf</span> missed':'No medicines set yet',m);
+  h+=weightBox();
   $('charts').innerHTML=h;
 }
 $('range').onchange=renderCharts;
@@ -660,8 +792,9 @@ function lastLine(t,el){
 function renderLast(){lastLine('feed','l-feed');lastLine('sleep','l-sleep');lastLine('diaper','l-diaper');lastLine('tummy','l-tummy')}
 function tick(){
   ['feed','sleep','tummy'].forEach(function(t){$('tm-'+t).textContent=S.timers[t]?dur(elapsed(t)):'00:00'});
-  $('tm-awake').textContent=S.awake?dur(Date.now()-S.awake.start):'--:--';
-  $('tm-awake').style.opacity=S.awake?1:.4;
+  var als=S.timers.sleep?null:lastSleepEnd();
+  $('tm-awake').textContent=als?dur(Date.now()-als.end):'--:--';
+  $('tm-awake').style.opacity=als?1:.4;
 }
 function render(){
   ['feed','sleep','tummy'].forEach(function(t){
@@ -671,7 +804,7 @@ function render(){
     $('tm-'+t).style.opacity=x&&!x.run?.5:1;
     $('tm-'+t).classList.toggle('pulse',!!(x&&x.run));
   });
-  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();
+  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();updateWake();
 }
 
 /* shared sync (Firestore) */
@@ -696,9 +829,10 @@ function push(){
   S.entries.forEach(function(e0){
     var e=clean(e0);ids[e.id]=1;var str=canon(e);
     if(SYNC.remote[e.id]!==str){SYNC.remote[e.id]=str;setDoc(logDoc(e.id),e).catch(fail)}
+    if(SYNC.older[e.id])SYNC.older[e.id]=e0;else if(SYNC.cut&&e.start<SYNC.cut)SYNC.older[e.id]=e0;
   });
   Object.keys(SYNC.remote).forEach(function(id){
-    if(!ids[id]){delete SYNC.remote[id];deleteDoc(logDoc(id)).catch(fail)}
+    if(!ids[id]){delete SYNC.remote[id];delete SYNC.older[id];deleteDoc(logDoc(id)).catch(fail)}
   });
   var st=canon(stateObj());
   if(st!==SYNC.remoteState){SYNC.remoteState=st;setDoc(stateDoc(),JSON.parse(st)).catch(fail)}
@@ -710,8 +844,9 @@ function onLog(snap){
   Object.keys(SYNC.unsynced).forEach(function(id){if(rem[id])delete SYNC.unsynced[id]});
   Object.keys(SYNC.del).forEach(function(id){if(!rem[id])delete SYNC.del[id]});
   arr=arr.filter(function(e){return !SYNC.del[e.id]});
-  S.entries.forEach(function(e){if(!rem[e.id]&&SYNC.unsynced[e.id])arr.push(e)});
-  SYNC.remote=rem;S.entries=arr;
+  Object.keys(SYNC.older).forEach(function(id){if(!rem[id]&&!SYNC.del[id])arr.push(SYNC.older[id])});
+  S.entries.forEach(function(e){if(!rem[e.id]&&SYNC.unsynced[e.id]&&!SYNC.older[e.id])arr.push(e)});
+  SYNC.remote=rem;Object.keys(SYNC.older).forEach(function(id){if(!rem[id])SYNC.remote[id]=canon(SYNC.older[id])});S.entries=arr;
   if(!fc){SYNC.loaded=true;SYNC.err=false}
   persist();setStatus();render();
 }
@@ -727,10 +862,19 @@ function onState(snap){
   S.meds.forEach(function(m){if(!m.perDay){m.perDay=1;m.first='08:00';m.last='08:00'}});
   persist();render();
 }
+function loadRange(a,b){
+  return getDocs(query(collection(fdb,'families',FAMILY,'log'),where('start','>=',a),where('start','<',b))).then(function(snap){
+    snap.docs.forEach(function(d){var v=clean(d.data());SYNC.older[d.id]=v;SYNC.remote[d.id]=canon(v);if(!S.entries.some(function(e){return e.id===d.id}))S.entries.push(v)});
+    persist();render();
+  }).catch(function(err){try{console.error(err)}catch(e){}toast('Could not load older records')});
+}
+function loadOlder(){var b=SYNC.floor,a=b-30*864e5;SYNC.floor=a;loadRange(a,b)}
+function loadDay(k){var a=new Date(k+'T00:00:00').getTime(),b=dayRange(k)[1];SYNC.days[k]=1;loadRange(a,b)}
 function initSync(){
   if(!FAMILY)return;
   SYNC.on=true;setStatus();
-  onSnapshot(collection(fdb,'families',FAMILY,'log'),onLog,fail);
+  var c0=new Date();c0.setHours(0,0,0,0);SYNC.cut=c0.getTime()-60*864e5;SYNC.floor=SYNC.cut;
+  onSnapshot(query(collection(fdb,'families',FAMILY,'log'),where('start','>=',SYNC.cut)),onLog,fail);
   try{
     var ip=localStorage.getItem('babylog.profile.init');
     if(ip){var pp=JSON.parse(ip);S.profile=pp;persist();setDoc(profDoc(),pp).catch(fail);localStorage.removeItem('babylog.profile.init')}
@@ -739,6 +883,31 @@ function initSync(){
   onSnapshot(profDoc(),onProfile,fail);
   window.addEventListener('online',setStatus);window.addEventListener('offline',setStatus);
 }
+
+/* new version prompt, wake lock, language */
+if('serviceWorker' in navigator){
+  var hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl)toast('New version ready',null,'<button class="sm" data-reload="1">Reload</button>',true)});
+  navigator.serviceWorker.ready.then(function(r){
+    var chk=function(){try{r.update()}catch(e){}};
+    chk();setInterval(chk,600000);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});
+  }).catch(function(){});
+}
+var wakeLock=null,wakeOn=true;try{wakeOn=localStorage.getItem('babylog.wake')!=='0'}catch(e){}
+function updateWake(){
+  var run=['feed','sleep','tummy'].some(function(t){return S.timers[t]&&S.timers[t].run});
+  try{
+    if(run&&wakeOn&&!wakeLock&&navigator.wakeLock&&document.visibilityState==='visible'){
+      navigator.wakeLock.request('screen').then(function(l){wakeLock=l;l.addEventListener('release',function(){wakeLock=null})}).catch(function(){});
+    }else if((!run||!wakeOn)&&wakeLock){wakeLock.release();wakeLock=null}
+  }catch(e){wakeLock=null}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')updateWake()});
+$('wakesel').value=wakeOn?'1':'0';
+$('wakesel').onchange=function(){wakeOn=$('wakesel').value==='1';try{localStorage.setItem('babylog.wake',wakeOn?'1':'0')}catch(e){}updateWake()};
+$('langsel').value=LANG;
+$('langsel').onchange=function(){try{localStorage.setItem('babylog.lang',$('langsel').value)}catch(e){}location.reload()};
 
 /* family setup */
 function genCode(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint32Array(20),o='';crypto.getRandomValues(b);for(var i=0;i<20;i++)o+=a[b[i]%a.length];return o}
@@ -830,7 +999,7 @@ function weightText(p){
 }
 function updateDate(){
   var n=new Date(),d='';
-  try{d=n.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}catch(e){}
+  try{d=n.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})}catch(e){}
   $('today-date').textContent=d+' \u00b7 '+hm(n.getTime());
 }
 function renderHeader(){
@@ -839,16 +1008,31 @@ function renderHeader(){
   $('wline').textContent=weightText(p);
   $('title').textContent=p.baby?'Baby '+p.baby:'Baby Log';
   updateDate();
-  document.title=p.baby?'Baby '+p.baby+' - Log':'Baby Log';
+  document.title=trText(p.baby?'Baby '+p.baby+' - Log':'Baby Log');
 }
 buildFamily();
-function backupData(){return JSON.stringify({app:'babylog',version:1,exportedAt:new Date().toISOString(),profile:S.profile||{},meds:S.meds,entries:S.entries.slice().sort(function(a,b){return a.start-b.start})},null,1)}
+function backupData(list){return JSON.stringify({app:'babylog',version:1,exportedAt:new Date().toISOString(),profile:S.profile||{},meds:S.meds,entries:(list||S.entries).slice().sort(function(a,b){return a.start-b.start})},null,1)}
 $('bk-export').onclick=function(){
-  var blob=new Blob([backupData()],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='babylog-backup-'+dayKey(Date.now())+'.json';
+  var go=function(list){
+    var blob=new Blob([backupData(list)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='babylog-backup-'+dayKey(Date.now())+'.json';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+    toast('Backup downloaded');
+  };
+  if(SYNC.on){
+    getDocs(collection(fdb,'families',FAMILY,'log')).then(function(snap){
+      var m={};S.entries.forEach(function(e){m[e.id]=e});snap.docs.forEach(function(d){m[d.id]=clean(d.data())});
+      go(Object.keys(m).map(function(k){return m[k]}));
+    }).catch(function(){go(null)});
+  }else go(null);
+};
+$('rp-btn').onclick=function(){
+  var blob=new Blob([reportText(14)],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='babylog-report-'+dayKey(Date.now())+'.txt';
   document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
-  toast('Backup downloaded');
+  toast('Report downloaded');
 };
 $('bk-import').onclick=function(){$('bk-file').click()};
 $('bk-file').onchange=function(){
@@ -883,7 +1067,9 @@ $('famcard').onclick=function(ev){
     if(armed==='leave'){try{localStorage.removeItem(CODE_KEY)}catch(e){}location.reload()}
     else arm('leave');
   }else if(id==='fp-save'){
-    S.profile={baby:$('fp-baby').value.trim(),dad:$('fp-dad').value.trim(),mom:$('fp-mom').value.trim(),bd:$('fp-bd').value||'',bw:$('fp-bw').value||'',cw:$('fp-cw').value||''};
+    var old=pf(),cwNew=$('fp-cw').value||'',wh=(old.wh||[]).slice();
+    if(cwNew&&cwNew!==(old.cw||'')){var tk=dayKey(Date.now());wh=wh.filter(function(x){return x.d!==tk});wh.push({d:tk,w:+cwNew});wh=wh.slice(-200)}
+    S.profile={baby:$('fp-baby').value.trim(),dad:$('fp-dad').value.trim(),mom:$('fp-mom').value.trim(),bd:$('fp-bd').value||'',bw:$('fp-bw').value||'',cw:cwNew,wh:wh};
     persist();
     if(SYNC.on)setDoc(profDoc(),clean(S.profile)).catch(fail);
     toast('Saved');render();
