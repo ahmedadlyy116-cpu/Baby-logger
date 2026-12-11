@@ -95,13 +95,31 @@ label.l{font-size:14px;font-weight:700;color:var(--mu);display:block;margin:10px
 .dnav .sm{font-size:24px;padding:6px 18px;line-height:1}
 .dsel{flex:1;position:relative;text-align:center;font-weight:800;font-size:17px;padding:12px 6px;border-radius:14px;background:var(--bg2)}
 .dsel input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;padding:0;border:0}
-:root{--tummy:#2f9fd0;--tummybg:rgba(47,159,208,.13)}
+:root{--tummy:#2f9fd0;--tummybg:rgba(47,159,208,.13);--nap:#f2a93b}
 .card.t{background:linear-gradient(var(--tummybg),var(--tummybg)),var(--card)}
 .cbox{background:var(--bg2);border-radius:18px;padding:12px;margin-bottom:12px}
 .ct{font-size:18px;font-weight:800}
 .cs{font-size:13px;color:var(--mu);margin:2px 0 8px;font-weight:600}
 .toast input{width:84px;padding:8px;border-radius:12px;border:0;background:#fff;color:#3d3557;font:inherit}
 html[dir=rtl] .cbox svg,html[dir=rtl] .code,html[dir=rtl] input[type=number],html[dir=rtl] input[type=time],html[dir=rtl] input[type=date]{direction:ltr}
+.bdg{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:10px;color:#fff;margin-inline-start:4px;vertical-align:middle}
+.bn{background:var(--sleep)}.bp{background:var(--nap)}
+.sleepsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.ss{border:2px solid var(--bd);border-radius:14px;padding:8px 4px;text-align:center}
+.ss .t{font-size:12px;font-weight:800;color:var(--mu)}.ss .v{font-size:13px;font-weight:800}
+.ss.n{border-color:var(--sleep)}.ss.p{border-color:var(--nap)}
+#title{cursor:pointer}#title::after{content:' \203a';opacity:.55;font-weight:600}
+html[dir=rtl] #title::after{content:' \2039'}
+.bhead{display:flex;align-items:center;gap:12px}
+.bav{width:68px;height:68px;border-radius:22px;background:linear-gradient(135deg,#ffd3a8,#ffb3d1);display:flex;align-items:center;justify-content:center;font-size:38px;flex:none}
+.bhead h1{font-size:30px}.bage{font-size:16px;font-weight:800;color:var(--mu);margin-top:2px}
+.bottle{display:block;margin:0 auto;width:150px}
+.wq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.wave{animation:wv 3s linear infinite}
+@keyframes wv{to{transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){.wave{animation:none}}
+#wrect,#wwave{transition:transform .9s ease}
+.err{color:var(--bad);font-weight:700}
 hr{border:0;border-top:2px dashed var(--bd);margin:14px 0}
 svg text{font-family:inherit}
 </style>
@@ -138,7 +156,7 @@ svg text{font-family:inherit}
   </div>
   <div class="card">
     <h2 style="margin-bottom:6px">Join as a guest</h2>
-    <label class="l" style="margin-top:0">Guest code</label><input id="su-gcode" placeholder="XXXXX-XXXXX" autocapitalize="characters" autocomplete="off">
+    <label class="l" style="margin-top:0">Guest code</label><input id="su-gcode" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X" autocapitalize="characters" autocomplete="off">
     <label class="l">Your name</label><input id="su-gname" maxlength="30" autocomplete="off">
     <label class="l">Your role (e.g. Grandma, Nurse)</label><input id="su-grole" maxlength="30" autocomplete="off">
     <button id="su-gjoin" style="width:100%;margin-top:10px;min-height:56px">Join as a guest</button>
@@ -220,6 +238,7 @@ svg text{font-family:inherit}
     <select id="gd"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="7">7 days</option><option value="custom">Custom</option></select>
     <input type="number" id="gd-c" class="hide" placeholder="days" min="1" max="60" inputmode="numeric" style="margin-top:8px">
     <button class="sm" id="gd-new" style="margin-top:10px">Create guest code</button>
+    <div id="gd-err" class="last hide" style="margin-top:10px"></div>
     <div id="gd-out" class="hide" style="margin-top:10px"></div>
     <div id="gd-list" style="margin-top:10px"></div>
   </div>
@@ -239,6 +258,80 @@ svg text{font-family:inherit}
     <select id="langsel"><option value="en">English</option><option value="ar">عربي</option></select>
     <label class="l">Screen while a timer runs</label>
     <select id="wakesel"><option value="1">Stay on</option><option value="0">Normal</option></select>
+  </div>
+</section>
+<section id="p-baby" class="hide">
+  <div class="row" style="margin-bottom:10px"><button class="sm ghost" data-back="home" id="bp-back">Back</button></div>
+  <div class="card">
+    <div class="bhead"><div class="bav">&#128118;</div><div><h1 id="bp-name">Baby</h1><div class="bage" id="bp-age"></div></div></div>
+    <div id="bp-details" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="bp-babies"></div>
+  <div class="card hide" id="bp-add">
+    <h2 style="margin-bottom:6px">Add Another Baby</h2>
+    <label class="l" style="margin-top:0">Baby name</label><input id="bp-nname" maxlength="30" autocomplete="off">
+    <label class="l">Birth date</label><input type="date" id="bp-nbd">
+    <label class="l">Birth weight (kg)</label><input type="number" id="bp-nbw" step="0.01" min="0" max="10" inputmode="decimal">
+    <button id="bp-create" style="width:100%;margin-top:12px;min-height:52px">Create baby</button>
+    <hr>
+    <label class="l" style="margin-top:0">Join a baby with a family code</label><input id="bp-jcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+    <button id="bp-join" class="ghost" style="width:100%;margin-top:10px;min-height:48px">Join</button>
+  </div>
+  <button class="tbtn" id="bp-mom" style="width:100%;background:var(--med)">&#129329; Add Tracking for Mom</button>
+</section>
+
+<section id="p-mom" class="hide">
+  <div class="row" style="margin-bottom:10px"><button class="sm ghost" data-back="baby">Back</button></div>
+  <h2 style="margin:0 0 10px;font-size:24px">&#129329; Mom</h2>
+  <div class="row" id="mom-tabs" style="margin-bottom:12px"><button class="sd on" data-mt="water">&#128167; Water</button><button class="sd" data-mt="meds">&#128138; Meds</button></div>
+
+  <div id="mom-water">
+    <div class="card">
+      <svg class="bottle" viewBox="0 0 160 300" role="img" aria-label="water bottle">
+        <defs>
+          <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#2f86e0"/></linearGradient>
+          <clipPath id="wclip"><path d="M62 8 H98 V36 C98 50 120 62 120 96 V262 C120 276 108 288 94 288 H66 C52 288 40 276 40 262 V96 C40 62 62 50 62 36 Z"/></clipPath>
+        </defs>
+        <path d="M62 8 H98 V36 C98 50 120 62 120 96 V262 C120 276 108 288 94 288 H66 C52 288 40 276 40 262 V96 C40 62 62 50 62 36 Z" fill="var(--bg2)"/>
+        <g clip-path="url(#wclip)">
+          <rect id="wrect" x="0" y="0" width="160" height="300" fill="url(#wg)" style="transform:translateY(288px)"/>
+          <g id="wwave" style="transform:translateY(288px)"><g class="wave"><path d="M-40 0 Q-20 -9 0 0 T40 0 T80 0 T120 0 T160 0 T200 0 V18 H-40 Z" fill="#8fd3ff" opacity=".9"/></g></g>
+        </g>
+        <path d="M62 8 H98 V36 C98 50 120 62 120 96 V262 C120 276 108 288 94 288 H66 C52 288 40 276 40 262 V96 C40 62 62 50 62 36 Z" fill="none" stroke="var(--mu)" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="58" y="2" width="44" height="10" rx="4" fill="var(--mu)"/>
+        <text id="w-pct" x="80" y="170" text-anchor="middle" font-size="30" font-weight="800" fill="var(--tx)">0%</text>
+      </svg>
+      <div class="tm" style="font-size:26px;margin:4px 0" id="w-total">0 / 2500 ml</div>
+      <div class="cs" id="w-msg" style="text-align:center;margin:0 0 8px"></div>
+      <h2 style="font-size:15px;margin:6px 0">Add water</h2>
+      <div class="wq" id="w-quick"><button class="sm" data-wml="100">100</button><button class="sm" data-wml="200">200</button><button class="sm" data-wml="250">250</button><button class="sm" data-wml="330">330</button><button class="sm" data-wml="500">500</button></div>
+      <div class="row"><input id="w-in" type="number" inputmode="numeric" min="1" max="3000" placeholder="ml"><button class="sm" id="w-add">Add</button></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Today's water</h2>
+      <div id="w-log"></div>
+    </div>
+    <div id="w-week"></div>
+    <div class="card">
+      <label class="l" style="margin-top:0">Daily goal (ml)</label>
+      <div class="row"><input id="w-goal" type="number" inputmode="numeric" min="500" max="6000"><button class="sm" id="w-gsave">Save goal</button></div>
+    </div>
+  </div>
+
+  <div id="mom-meds" class="hide">
+    <div class="card m"><h2 style="margin-bottom:4px">Today</h2><div id="mm-doses"></div></div>
+    <div class="card m">
+      <h2 id="mm-title" style="margin-bottom:6px">Add Meds</h2>
+      <div id="mm-mgr"></div>
+      <div class="med-form">
+        <div class="full"><label class="l" style="margin-top:0">Medicine name</label><input id="mm-name" maxlength="40" autocomplete="off"></div>
+        <div><label class="l">Times per day</label><select id="mm-n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div><label class="l">First dose</label><input type="time" id="mm-first" value="08:00"></div>
+        <div id="mm-lastw" class="full"><label class="l" style="margin-top:0">Last dose (others spaced evenly)</label><input type="time" id="mm-last" value="20:00"></div>
+        <button id="mm-save" class="full">Add</button>
+        <button id="mm-cancel" class="full ghost hide">Cancel</button>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -279,6 +372,9 @@ Object.assign(PHR,{'Night schedule':'جدول الليل','Night starts':'بدا
 Object.assign(EXACT,{'Note':'ملاحظة'});
 Object.assign(PHR,{'Guests':'الضيوف','Guest access ends in ':'صلاحية الضيف بتنتهي بعد ','Access ends in ':'الصلاحية بتنتهي بعد ','Guest':'ضيف','Join as a guest':'انضم كضيف','Guest code':'كود الضيف','Your name':'اسمك','Your role (e.g. Grandma, Nurse)':'صفتك (مثلاً جدة، ممرضة)','Access for':'مدة الصلاحية','1 day':'يوم واحد','2 days':'يومين','Create guest code':'اعمل كود ضيف','End now':'أنهي دلوقتي','Leave now':'اخرج دلوقتي','Not used yet':'لسه متستخدمش','Valid until ':'صالح لحد ','This guest code looks too short':'كود الضيف قصير أوي','Write your name':'اكتب اسمك','Guest code not found or ended':'كود الضيف مش موجود أو انتهى','This guest code has expired':'كود الضيف ده انتهى','Could not check the code. Check your internet':'مقدرتش أتأكد من الكود. اتأكد من النت','Choose how many days':'اختار عدد الأيام','Could not create the code. Check your internet':'مقدرتش أعمل الكود. اتأكد من النت','Your guest access has ended':'صلاحية الضيف خلصت','Internet needed':'محتاج نت','Night sleep starts':'بداية نوم الليل','Night sleep ends':'نهاية نوم الليل',' - Night':' - ليل',' - Nap':' - قيلولة','night ':'ليل ','naps ':'قيلولات ','Bar = total sleep that day (':'العمود = مجموع النوم في اليوم (',' night, ':' ليل، ',' naps), under it = number of sleeps. Average: ':' قيلولات)، وتحته عدد النومات. المتوسط: ','Baby Log guest code: ':'كود ضيف سجل البيبي: ','Open: ':'افتح: '});
 Object.assign(EXACT,{'Custom':'مخصص'});
+Object.assign(PHR,{' night sleep, ':' نوم ليل، ',' night sleep':' نوم ليل',' nap':' قيلولة','longest ':'أطول نومة ','Sleep: ':'النوم: '});
+Object.assign(PHR,{'Add Another Baby':'ضيف بيبي تاني','Add Tracking for Mom':'ضيف متابعة لماما','Babies on this phone':'البيبيهات على التليفون ده','Create baby':'اعمل بيبي','Join a baby with a family code':'انضم لبيبي بكود العيلة','Birth weight':'وزن الولادة','Current weight':'الوزن الحالي','Add the birth date and weight in More':'ضيف تاريخ الميلاد والوزن من المزيد','Add Meds':'ضيف أدوية','Edit medicine':'عدّل الدواء','Daily goal (ml)':'الهدف اليومي (مل)','Save goal':'احفظ الهدف','Add water':'ضيف مياه',"Today's water":'مياه النهاردة','Goal reached':'وصلتي للهدف',' ml to go':' مل فاضلين','Nothing logged yet today.':'لسه مفيش تسجيلات النهاردة.','Daily total (ml). Average: ':'الإجمالي اليومي (مل). المتوسط: ','Added ':'اتضاف ','Night Sleep ':'نوم الليل ','Naps ':'قيلولات ','Total sleep ':'إجمالي النوم ','Night sleep: ':'نوم الليل: ','Naps: ':'قيلولات: ','Total sleep: ':'إجمالي النوم: ',' sessions':' جلسات',' session':' جلسة','Sleep summary':'ملخص النوم','Bar = total night sleep that day, under it = number of sessions. Average: ':'العمود = مجموع نوم الليل في اليوم، وتحته عدد المرات. المتوسط: ','Bar = total nap time that day, under it = number of naps. Average: ':'العمود = مجموع وقت القيلولات في اليوم، وتحته عدد القيلولات. المتوسط: ','Creating the code...':'بعمل الكود...','Taking long... check your internet. Still trying.':'بياخد وقت... اتأكد من النت. لسه بحاول.','Firebase rules do not allow this. Open Firestore > Rules and publish the rules from the update notes.':'قواعد Firebase مش بتسمح بده. افتح Firestore > Rules وانشر القواعد من ملاحظات التحديث.','Could not create the code: ':'مقدرتش أعمل الكود: ','Only a parent can create a guest code':'بس الأب أو الأم يقدروا يعملوا كود ضيف','Auto-stopped when ':'اتوقفت تلقائي لما ',' stopped automatically':' وقفت تلقائي',' started':' بدأ','Added':'اتضاف'});
+Object.assign(EXACT,{'Back':'رجوع','Active':'الحالي','Switch':'بدّل','Water':'المياه','Meds':'الأدوية','Nap':'قيلولة','Night Sleep':'نوم الليل','Naps':'قيلولات','Total':'الإجمالي','Baby':'بيبي'});
 const PK=Object.keys(PHR).sort(function(a,b){return b.length-a.length});
 function trText(s){
   if(LANG!=='ar'||s===undefined||s===null||s==='')return s;
@@ -361,8 +457,9 @@ setInterval(function(){if(curTheme==='time')applyTheme('time')},60000);
 
 /* tabs */
 function showTab(t){
-  tab=t;if(t==='more')setTimeout(loadGuests,0);
-  ['home','hist','charts','more'].forEach(function(k){$('p-'+k).classList.toggle('hide',k!==t)});
+  if(t==='mom'&&GUEST)return;
+  tab=t;if(t==='baby')renderBabyPage();if(t==='mom')renderMom();if(t==='more')setTimeout(loadGuests,0);
+  ['home','hist','charts','more','baby','mom'].forEach(function(k){$('p-'+k).classList.toggle('hide',k!==t)});
   var bs=$('nav').children;for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.t===t);
   window.scrollTo(0,0);
 }
@@ -393,19 +490,45 @@ function arm(k){armed=k;clearTimeout(armT);armT=setTimeout(function(){armed=null
 /* timers */
 ['feed','sleep','tummy'].forEach(function(t){var v=S.timers[t];if(typeof v==='number')S.timers[t]={start:v,acc:0,run:v}});
 function elapsed(t){var x=S.timers[t];return x?x.acc+(x.run?Date.now()-x.run:0):0}
+var CORE=['sleep','feed','tummy'];
+function finalizeTimer(t,now,why){
+  var x=S.timers[t];if(!x)return null;
+  var acc=x.acc+(x.run?now-x.run:0);
+  var en={id:uid(),by:ME(),type:t,start:x.start,end:now,dur:acc};
+  if(why)en.note=why;
+  if(t==='feed'&&x.sides){en.side=x.sides;var ls=x.sides.slice(-1);S.nextSide=ls==='L'?'R':ls==='R'?'L':'B'}
+  S.entries.push(en);S.timers[t]=null;
+  return en;
+}
 function mainBtn(t){
-  var x=S.timers[t];
-  var startingSleep=(t==='sleep')&&(!x||!x.run);
+  var x=S.timers[t],now=Date.now(),stopped=[],prevNext=S.nextSide,beforeT=x?clean(x):null,awakeEn=null;
+  var starting=CORE.indexOf(t)>=0&&(!x||!x.run);
+  if(starting){
+    /* only one core activity at a time: finish the others first, ending exactly when this one starts */
+    CORE.forEach(function(o){
+      if(o!==t&&S.timers[o]){
+        var prev=clean(S.timers[o]);
+        var en=finalizeTimer(o,now,'Auto-stopped when '+NAMES[t]+' started');
+        stopped.push({o:o,en:en,prev:prev});
+      }
+    });
+  }
   if(!x){
-    var now=Date.now();
     S.timers[t]={start:now,acc:0,run:now};
     if(t==='feed')S.timers.feed.sides=S.nextSide||'';
-    if(t==='sleep'){var ls=lastSleepEnd();if(ls&&!S.entries.some(function(e){return e.type==='awake'&&e.start===ls.end})){S.entries.push({id:'aw'+ls.id,by:ME(),type:'awake',start:ls.end,end:now,dur:now-ls.end})}}
+    if(t==='sleep'){var ls=lastSleepEnd();if(ls&&!S.entries.some(function(e){return e.type==='awake'&&e.start===ls.end})){awakeEn={id:'aw'+ls.id,by:ME(),type:'awake',start:ls.end,end:now,dur:now-ls.end};S.entries.push(awakeEn)}}
   }
-  else if(x.run){x.acc+=Date.now()-x.run;x.run=null}
-  else x.run=Date.now();
-  if(startingSleep){var fx=S.timers.feed;if(fx&&fx.run){fx.acc+=Date.now()-fx.run;fx.run=null;toast('Feeding paused')}}
+  else if(x.run){x.acc+=now-x.run;x.run=null}
+  else x.run=now;
   save();render();
+  if(stopped.length){
+    var names=stopped.map(function(z){return NAMES[z.o]}).join(', ');
+    toast(names+' stopped automatically - '+NAMES[t]+' started',function(){
+      stopped.forEach(function(z){S.entries=S.entries.filter(function(y){return y!==z.en});S.timers[z.o]=z.prev});
+      if(awakeEn)S.entries=S.entries.filter(function(y){return y!==awakeEn});
+      S.timers[t]=beforeT;S.nextSide=prevNext;
+    },'',true);
+  }
 }
 function stopBtn(t){
   var x=S.timers[t];if(!x)return;
@@ -624,19 +747,20 @@ function renderHist(){
   if(SYNC.on&&SYNC.floor&&new Date(histDay+'T00:00:00').getTime()<SYNC.floor&&!SYNC.days[histDay])loadDay(histDay);
   var h='<div class="dnav"><button class="sm ghost" data-nav="-1">'+(LANG==='ar'?'&rsaquo;':'&lsaquo;')+'</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>'+(LANG==='ar'?'&lsaquo;':'&rsaquo;')+'</button></div>';
   var st=dayStats(histDay),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
-  h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+(st.sm?': night '+durTxt(st.nm)+', naps '+durTxt(st.pm)+')':')')+' | Awake '+st.ac+' ('+durTxt(st.am)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
+  h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
+  h+=sleepChips(st);
   h+='<button class="sm ghost" id="share-day" style="margin-top:8px">Share day</button>';
   var rg0=dayRange(histDay);
   var list=S.entries.filter(function(e){return dayKey(e.start)===histDay||(e.type==='sleep'&&e.end&&e.start<rg0[0]&&e.end>rg0[0])}).sort(function(a,b){return b.start-a.start});
   if(!list.length)h+='<div class="last" style="margin-top:10px">Nothing logged this day.</div>';
   list.forEach(function(e){
-    var line=NAMES[e.type]+(e.type==='sleep'?(sleepNight(e.start)?' - Night':' - Nap'):'')+(e.type==='diaper'&&e.kind?' '+KL[e.kind]:'')+(e.type==='feed'&&e.side?' ('+sideTxt(e.side)+(e.ml?', '+e.ml+' ml':'')+')':'')+(e.name?' - '+esc(e.name):'')+(e.type==='med'&&e.slot!==undefined?' (dose '+(e.slot+1)+')':'');
+    var line=NAMES[e.type]+(e.type==='sleep'?(sleepNight(e.start)?' <span class="bdg bn">Night Sleep</span>':' <span class="bdg bp">Nap</span>'):'')+(e.type==='diaper'&&e.kind?' '+KL[e.kind]:'')+(e.type==='feed'&&e.side?' ('+sideTxt(e.side)+(e.ml?', '+e.ml+' ml':'')+')':'')+(e.name?' - '+esc(e.name):'')+(e.type==='med'&&e.slot!==undefined?' (dose '+(e.slot+1)+')':'');
     if(e.type==='sleep'&&e.start<rg0[0])line+=' (from previous day)';
     var sub=hm(e.start);
     if(e.end){sub+=' - '+hm(e.end)+' ('+durTxt(eDur(e))+')'}
     var bn=byName(e);if(bn)sub+=' \u00b7 '+bn;
     var sd=(e.type==='feed'&&!e.side)?'<div style="margin-top:6px">Side: <button class="sm ghost" data-sl="'+e.id+'|L">Left</button> <button class="sm ghost" data-sl="'+e.id+'|R">Right</button> <button class="sm ghost" data-sl="'+e.id+'|B">Bottle</button></div>':'';
-    h+='<div class="h"><span class="dot" style="background:'+COL[e.type]+'"></span><div class="i"><div>'+line+'</div><div class="s">'+sub+'</div>'+(e.note?'<div class="s">\ud83d\udcdd '+esc(e.note)+'</div>':'')+sd+'</div>'+
+    h+='<div class="h"><span class="dot" style="background:'+(e.type==='sleep'&&!sleepNight(e.start)?'var(--nap)':COL[e.type])+'"></span><div class="i"><div>'+line+'</div><div class="s">'+sub+'</div>'+(e.note?'<div class="s">\ud83d\udcdd '+esc(e.note)+'</div>':'')+sd+'</div>'+
     '<button class="sm ghost" data-e="'+e.id+'">Edit</button><button class="sm ghost'+(armed==='e'+e.id?' armed':'')+'" data-x="'+e.id+'">'+(armed==='e'+e.id?'Sure?':'&times;')+'</button></div>';
   });
   if(SYNC.on&&SYNC.floor)h+='<button class="sm ghost" id="load-older" style="width:100%;margin-top:12px">Load older ('+new Date(SYNC.floor).toLocaleDateString(LOC,{day:'numeric',month:'short'})+')</button>';
@@ -645,6 +769,8 @@ function renderHist(){
 /* helpers + charts */
 var showAll=false;
 function sleepNight(ts){var p=pf(),a=tmin(p.sf||'19:00'),b=tmin(p.st||'06:00'),d=new Date(ts),m=d.getHours()*60+d.getMinutes();return a>b?(m>=a||m<b):(m>=a&&m<b)}
+function ssBox(label,c,d,cls){return '<div class="ss '+cls+'"><div class="t">'+label+'</div><div class="v">'+c+(c===1?' session':' sessions')+'</div><div class="v">'+durTxt(d)+'</div></div>'}
+function sleepChips(st){return '<div class="sleepsum">'+ssBox('Night Sleep',st.nc,st.nm,'n')+ssBox('Naps',st.pc,st.pm,'p')+ssBox('Total',st.sc,st.sm,'')+'</div>'}
 function dayRange(k){var a=new Date(k+'T00:00:00'),b=new Date(a.getTime());b.setDate(b.getDate()+1);return [a.getTime(),b.getTime()]}
 function dayText(k){
   var st=dayStats(k),p=pf(),L=[],d=new Date(k+'T12:00:00'),ds='';
@@ -653,7 +779,7 @@ function dayText(k){
   var sd={L:0,R:0,B:0};
   S.entries.forEach(function(e){if(e.type==='feed'&&dayKey(e.start)===k&&e.side)String(e.side).split('').forEach(function(c){if(sd[c]!==undefined)sd[c]++})});
   L.push('Feeding: '+st.fc+' ('+durTxt(st.fm)+')'+(st.fc?' - Left '+sd.L+', Right '+sd.R+', Bottle '+sd.B+(st.ml?' ('+st.ml+' ml)':''):''));
-  L.push('Sleep: '+st.sc+' ('+durTxt(st.sm)+')'+(st.sm?' - night '+durTxt(st.nm)+', naps '+durTxt(st.pm):''));
+  L.push('Night sleep: '+st.nc+' ('+durTxt(st.nm)+')');L.push('Naps: '+st.pc+' ('+durTxt(st.pm)+')');L.push('Total sleep: '+st.sc+' ('+durTxt(st.sm)+')');
   L.push('Tummy time: '+st.tc+' ('+durTxt(st.tm)+')');
   L.push('Diapers: '+(st.d['1']+st.d['2']+st.d['12']+st.d.u)+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')');
   var ex=expMeds();if(ex)L.push('Medicine: '+st.mt+'/'+ex);
@@ -671,7 +797,7 @@ function reportText(days){
     try{ds=d.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})}catch(e){}
     sts.push(st);
     var ex=expMeds();
-    L.push(ds+': Feed '+st.fc+' ('+durTxt(st.fm)+(st.ml?', bottle '+st.ml+' ml':'')+') | Sleep '+st.sc+' ('+durTxt(st.sm)+(st.sm?': night '+durTxt(st.nm)+', naps '+durTxt(st.pm)+')':')')+' | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+(st.d['1']+st.d['2']+st.d['12']+st.d.u)+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:''));
+    L.push(ds+': Feed '+st.fc+' ('+durTxt(st.fm)+(st.ml?', bottle '+st.ml+' ml':'')+') | Night Sleep '+st.nc+' ('+durTxt(st.nm)+') | Naps '+st.pc+' ('+durTxt(st.pm)+') | Total sleep '+st.sc+' ('+durTxt(st.sm)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+(st.d['1']+st.d['2']+st.d['12']+st.d.u)+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:''));
     S.entries.filter(function(e){return e.note&&dayKey(e.start)===k}).sort(function(x,y){return x.start-y.start}).forEach(function(e){L.push('   - '+hm(e.start)+' '+NAMES[e.type]+': '+e.note)});
   }
   L.push('');
@@ -682,14 +808,14 @@ function reportText(days){
   return trText(L.join('\n'));
 }
 function dayStats(k){
-  var r={fc:0,fm:0,sc:0,sm:0,ac:0,am:0,tc:0,tm:0,ml:0,nm:0,pm:0,nc:0,pc:0,d:{'1':0,'2':0,'12':0,u:0},mt:0,any:false};
+  var r={fc:0,fm:0,sc:0,sm:0,ac:0,am:0,tc:0,tm:0,ml:0,nm:0,pm:0,nc:0,pc:0,lg:0,d:{'1':0,'2':0,'12':0,u:0},mt:0,any:false};
   S.entries.forEach(function(e){
     if(e.type==='sleep'&&e.end&&e.end>e.start){
       var rg=dayRange(k),ov=Math.min(e.end,rg[1])-Math.max(e.start,rg[0]);
       if(ov>0){
         var part=eDur(e)*ov/(e.end-e.start),nt=sleepNight(e.start);
         r.sm+=part;if(nt)r.nm+=part;else r.pm+=part;
-        if(dayKey(e.start)===k){r.sc++;if(nt)r.nc++;else r.pc++}
+        if(dayKey(e.start)===k){r.sc++;if(nt)r.nc++;else r.pc++;if(eDur(e)>r.lg)r.lg=eDur(e)}
         r.any=true;
       }
       return;
@@ -709,7 +835,7 @@ function expMeds(){return S.meds.reduce(function(a,m){return a+m.perDay},0)}
 function dayLabel(k,ts){var t=dayKey(Date.now());return k===t?'Today':k===dayKey(Date.now()-864e5)?'Yesterday':new Date(ts).toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'})}
 function fmtD(ms){var m=Math.round(ms/60000);return m<60?m+'m':(m/60).toFixed(1)+'h'}
 var WD=LANG==='ar'?['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function barSvg(keys,stacks,colors,top,subs,n){
+function barSvg(keys,stacks,colors,top,subs,n,seg){
   var W=340,H=190,pt=26,pb=subs?50:34,bw=W/n,fs=n<=7?13:n<=14?10:8,mx=0;
   stacks.forEach(function(st){var t=st.reduce(function(a,b){return a+b},0);if(t>mx)mx=t});if(!mx)mx=1;
   var o='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">';
@@ -717,7 +843,7 @@ function barSvg(keys,stacks,colors,top,subs,n){
   o+='<line x1="0" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="var(--mu)" stroke-width="1.2"/>';
   keys.forEach(function(k,i){
     var x=i*bw+bw*0.12,w=bw*0.76,y=H-pb,tot=0;
-    stacks[i].forEach(function(v,j){var hh=v/mx*(H-pb-pt);if(hh>0){y-=hh;o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="4" fill="'+colors[j]+'"/>'}tot+=v});
+    stacks[i].forEach(function(v,j){var hh=v/mx*(H-pb-pt);if(hh>0){y-=hh;o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="4" fill="'+colors[j]+'"/>';if(seg&&hh>=17&&n<=14)o+='<text x="'+(x+w/2)+'" y="'+(y+hh/2+4)+'" font-size="'+Math.max(fs-2,9)+'" font-weight="700" text-anchor="middle" fill="#fff">'+seg(v)+'</text>'}tot+=v});
     if(tot>0)o+='<text x="'+(x+w/2)+'" y="'+(y-5)+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" fill="var(--tx)">'+top(tot)+'</text>';
     if(k!=='')o+='<text x="'+(x+w/2)+'" y="'+(H-pb+17)+'" font-size="'+Math.max(fs-1,8)+'" text-anchor="middle" fill="var(--mu)">'+k+'</text>';
     if(subs&&subs[i])o+='<text x="'+(x+w/2)+'" y="'+(H-pb+33)+'" font-size="'+Math.max(fs-2,8)+'" text-anchor="middle" fill="var(--mu)">'+subs[i]+'</text>';
@@ -731,19 +857,19 @@ function todayChart(){
   function px(t){return X0+Math.max(0,Math.min(1,(t-t0)/864e5))*XW}
   var rows={feed:20,sleep:52,tummy:84,diaper:116,med:148},cols={feed:'var(--feed)',sleep:'var(--sleep)',tummy:'var(--tummy)',med:'var(--med)'},nm={feed:'Feeding',sleep:'Sleep',tummy:'Tummy',diaper:'Diaper',med:'Medicine'};
   var st=dayStats(dayKey(now)),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
-  var sub='Feed '+st.fc+' ('+durTxt(st.fm)+') \u00b7 Sleep '+st.sc+' ('+durTxt(st.sm)+') \u00b7 Tummy '+st.tc+' ('+durTxt(st.tm)+') \u00b7 Diaper '+dt+(ex?' \u00b7 Meds '+st.mt+'/'+ex:'');
+  var sub='Feed '+st.fc+' ('+durTxt(st.fm)+') \u00b7 Night Sleep '+st.nc+' ('+durTxt(st.nm)+') \u00b7 Naps '+st.pc+' ('+durTxt(st.pm)+') \u00b7 Total sleep '+st.sc+' ('+durTxt(st.sm)+') \u00b7 Tummy '+st.tc+' ('+durTxt(st.tm)+') \u00b7 Diaper '+dt+(ex?' \u00b7 Meds '+st.mt+'/'+ex:'');
   var o='<svg viewBox="0 0 340 196" width="100%">';
   for(var h=0;h<=24;h+=6){var x=px(t0+h*36e5);o+='<line x1="'+x+'" x2="'+x+'" y1="6" y2="166" stroke="var(--bd)" stroke-dasharray="3 4"/><text x="'+x+'" y="186" font-size="11" text-anchor="'+(h===24?'end':'middle')+'" fill="var(--mu)">'+(h%12||12)+(h%24>=12?' PM':' AM')+'</text>'}
   Object.keys(rows).forEach(function(k){o+='<text x="0" y="'+(rows[k]+4)+'" font-size="12" font-weight="700" fill="var(--tx)">'+nm[k]+'</text><line x1="'+X0+'" x2="'+(X0+XW)+'" y1="'+rows[k]+'" y2="'+rows[k]+'" stroke="var(--bd)"/>'});
   S.entries.forEach(function(e){
     var end=e.end||e.start;if(end<t0||e.start>=t1)return;
-    if(e.type==='feed'||e.type==='sleep'||e.type==='tummy'){var x1=px(e.start),x2=px(end);o+='<rect x="'+x1+'" y="'+(rows[e.type]-10)+'" width="'+Math.max(4,x2-x1)+'" height="20" rx="4" fill="'+cols[e.type]+'"/>'}
+    if(e.type==='feed'||e.type==='sleep'||e.type==='tummy'){var x1=px(e.start),x2=px(end),ck=e.type==='sleep'?(sleepNight(e.start)?'var(--sleep)':'var(--nap)'):cols[e.type];o+='<rect x="'+x1+'" y="'+(rows[e.type]-10)+'" width="'+Math.max(4,x2-x1)+'" height="20" rx="4" fill="'+ck+'"/>';if(e.end&&x2-x1>=34)o+='<text x="'+((x1+x2)/2)+'" y="'+(rows[e.type]+4)+'" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">'+fmtD(eDur(e))+'</text>'}
     else if(e.type==='diaper'){o+='<circle cx="'+px(e.start)+'" cy="'+rows.diaper+'" r="7" fill="'+(e.kind==='2'?'var(--d2)':e.kind==='12'?'var(--d12)':'var(--dip)')+'"/>'}
     else if(e.type==='med'){o+='<circle cx="'+px(e.start)+'" cy="'+rows.med+'" r="6.5" fill="var(--med)"/>'}
   });
-  ['feed','sleep','tummy'].forEach(function(t){var x=S.timers[t];if(x&&x.start<t1){var x1=px(Math.max(x.start,t0)),x2=px(now);o+='<rect x="'+x1+'" y="'+(rows[t]-10)+'" width="'+Math.max(4,x2-x1)+'" height="20" rx="4" fill="'+cols[t]+'" opacity=".45"/>'}});
+  ['feed','sleep','tummy'].forEach(function(t){var x=S.timers[t];if(x&&x.start<t1){var x1=px(Math.max(x.start,t0)),x2=px(now);o+='<rect x="'+x1+'" y="'+(rows[t]-10)+'" width="'+Math.max(4,x2-x1)+'" height="20" rx="4" fill="'+(t==='sleep'?(sleepNight(x.start)?'var(--sleep)':'var(--nap)'):cols[t])+'" opacity=".45"/>'}});
   var nx=px(now);o+='<line x1="'+nx+'" x2="'+nx+'" y1="6" y2="166" stroke="var(--bad)" stroke-width="2"/>';
-  return cbox('\ud83c\udf1e Today',sub,o+'</svg><div class="cs" style="margin:6px 0 0">Red line = now. Faded bar = timer still running. Diaper dots: <span style="color:var(--d1)">\u25cf</span> #1 <span style="color:var(--d2)">\u25cf</span> #2 <span style="color:var(--d12)">\u25cf</span> both</div>');
+  return cbox('\ud83c\udf1e Today',sub,o+'</svg><div class="cs" style="margin:6px 0 0">Red line = now. Faded bar = timer still running. Diaper dots: <span style="color:var(--d1)">\u25cf</span> #1 <span style="color:var(--d2)">\u25cf</span> #2 <span style="color:var(--d12)">\u25cf</span> both<br>Sleep: <span style="color:var(--sleep)">\u25cf</span> night sleep <span style="color:var(--nap)">\u25cf</span> nap</div>');
 }
 function weightBox(){
   var p=pf(),pts=[];
@@ -779,13 +905,24 @@ function renderCharts(){
   var h=todayChart();
   h+=cbox('\ud83c\udf7c Feeding','Bar = total time that day, under it = number of feeds. Average: '+Math.round(avgOf(st,function(x){return x.fc}))+' feeds, '+fmtD(avgOf(st,function(x){return x.fm}))+' per day',
     barSvg(ks,st.map(function(x){return[x.fm]}),['var(--feed)'],fmtD,cnt(function(x){return x.fc}),n));
-  h+=cbox('\ud83d\ude34 Sleep','Bar = total sleep that day (<span style="color:var(--sleep)">\u25cf</span> night, <span style="color:#a9aef7">\u25cf</span> naps), under it = number of sleeps. Average: '+fmtD(avgOf(st,function(x){return x.sm}))+' per day',
-    barSvg(ks,st.map(function(x){return[x.nm,x.pm]}),['var(--sleep)','#a9aef7'],fmtD,cnt(function(x){return x.sc}),n));
+  var cN=0,cP=0,dN=0,dP=0;
+  st.forEach(function(x){cN+=x.nc;cP+=x.pc;dN+=x.nm;dP+=x.pm});
+  var sl='';
+  for(var q=n-1;q>=Math.max(0,n-7);q--){
+    var sx=st[q];if(!(sx.sm>0))continue;
+    var dl='';try{dl=(q===n-1?'Today':new Date(ds[q]+'T12:00:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric'}))}catch(e){}
+    sl+='<div class="cs" style="margin:3px 0"><b>'+dl+'</b>: night '+durTxt(sx.nm)+' \u00b7 naps '+durTxt(sx.pm)+(sx.pc?' ('+sx.pc+')':'')+' \u00b7 longest '+durTxt(sx.lg)+'</div>';
+  }
+  h+=cbox('\ud83d\ude34 Sleep summary','Last '+n+' days','<div class="sleepsum">'+ssBox('Night Sleep',cN,dN,'n')+ssBox('Naps',cP,dP,'p')+ssBox('Total',cN+cP,dN+dP,'')+'</div>'+(n<=14?sl:''));
+  h+=cbox('\ud83c\udf19 Night Sleep','Bar = total night sleep that day, under it = number of sessions. Average: '+fmtD(avgOf(st,function(x){return x.nm}))+' per day',
+    barSvg(ks,st.map(function(x){return[x.nm]}),['var(--sleep)'],fmtD,cnt(function(x){return x.nc}),n,fmtD));
+  h+=cbox('\u2600\ufe0f Naps','Bar = total nap time that day, under it = number of naps. Average: '+fmtD(avgOf(st,function(x){return x.pm}))+' per day',
+    barSvg(ks,st.map(function(x){return[x.pm]}),['var(--nap)'],fmtD,cnt(function(x){return x.pc}),n,fmtD));
   h+=cbox('\ud83e\udd38 Tummy time','Bar = total time that day, under it = number of sessions. Average: '+fmtD(avgOf(st,function(x){return x.tm}))+' per day',
     barSvg(ks,st.map(function(x){return[x.tm]}),['var(--tummy)'],fmtD,cnt(function(x){return x.tc}),n));
   var dtot=function(x){return x.d['1']+x.d['2']+x.d['12']+x.d.u};
   h+=cbox('\ud83e\uddf7 Diapers','Changes per day. <span style="color:var(--d1)">\u25cf</span> #1 <span style="color:var(--d2)">\u25cf</span> #2 <span style="color:var(--d12)">\u25cf</span> both. Average: '+avgOf(st,dtot).toFixed(1)+' per day',
-    barSvg(ks,st.map(function(x){return[x.d['1']+x.d.u,x.d['2'],x.d['12']]}),['var(--d1)','var(--d2)','var(--d12)'],function(v){return v},null,n));
+    barSvg(ks,st.map(function(x){return[x.d['1']+x.d.u,x.d['2'],x.d['12']]}),['var(--d1)','var(--d2)','var(--d12)'],function(v){return v},null,n,function(v){return v}));
   var ex=expMeds(),first=Infinity;
   S.entries.forEach(function(e){if(e.start<first)first=e.start});
   var fk=first===Infinity?'9999':dayKey(first),tk=dayKey(Date.now());
@@ -833,7 +970,7 @@ function render(){
     $('tm-'+t).style.opacity=x&&!x.run?.5:1;
     $('tm-'+t).classList.toggle('pulse',!!(x&&x.run));
   });
-  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();updateWake();renderGuest();renderGuestList();
+  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();updateWake();renderGuest();renderGuestList();renderBabyPage();if(tab==='mom')renderMom();
 }
 
 /* shared sync (Firestore) */
@@ -1045,7 +1182,7 @@ function renderHeader(){
   document.title=trText(p.baby?'Baby '+p.baby+' - Log':'Baby Log');
 }
 buildFamily();
-function backupData(list){return JSON.stringify({app:'babylog',version:1,exportedAt:new Date().toISOString(),profile:S.profile||{},meds:S.meds,entries:(list||S.entries).slice().sort(function(a,b){return a.start-b.start})},null,1)}
+function backupData(list){return JSON.stringify({app:'babylog',version:1,exportedAt:new Date().toISOString(),profile:S.profile||{},meds:S.meds,mom:MOM,entries:(list||S.entries).slice().sort(function(a,b){return a.start-b.start})},null,1)}
 $('bk-export').onclick=function(){
   var go=function(list){
     var blob=new Blob([backupData(list)],{type:'application/json'}),a=document.createElement('a');
@@ -1086,6 +1223,13 @@ $('bk-file').onchange=function(){
         if(m&&typeof m.id==='string'&&typeof m.name==='string'&&!mh[m.id]){S.meds.push({id:m.id,name:m.name,perDay:+m.perDay||1,first:m.first||'08:00',last:m.last||m.first||'08:00'});mh[m.id]=1}
       });
       if(d.profile&&d.profile.baby&&!pf().baby){S.profile=clean(d.profile);if(SYNC.on)setDoc(profDoc(),clean(S.profile)).catch(fail)}
+      if(d.mom&&typeof d.mom==='object'){
+        var hv={};MOM.water.forEach(function(w){hv[w.id]=1});(Array.isArray(d.mom.water)?d.mom.water:[]).forEach(function(w){if(w&&typeof w.id==='string'&&+w.ml>0&&+w.t>0&&!hv[w.id]){MOM.water.push({id:w.id,t:+w.t,ml:+w.ml});hv[w.id]=1}});
+        var hm2={};MOM.meds.forEach(function(m){hm2[m.id]=1});(Array.isArray(d.mom.meds)?d.mom.meds:[]).forEach(function(m){if(m&&typeof m.id==='string'&&typeof m.name==='string'&&!hm2[m.id]){MOM.meds.push({id:m.id,name:m.name,perDay:+m.perDay||1,first:m.first||'08:00',last:m.last||m.first||'08:00'});hm2[m.id]=1}});
+        var hd={};MOM.doses.forEach(function(x){hd[x.id]=1});(Array.isArray(d.mom.doses)?d.mom.doses:[]).forEach(function(x){if(x&&typeof x.id==='string'&&x.medId&&+x.t>0&&!hd[x.id]){MOM.doses.push({id:x.id,medId:x.medId,slot:+x.slot||0,t:+x.t});hd[x.id]=1}});
+        if(+d.mom.goal>=500&&MOM.goal===2500)MOM.goal=+d.mom.goal;
+        saveMom();
+      }
       save();render();toast('Imported '+added+' entries');
     }catch(e){toast('This file is not a valid backup')}
     $('bk-file').value='';
@@ -1109,14 +1253,194 @@ $('famcard').onclick=function(ev){
     toast('Saved');render();
   }
 };
+/* ===== baby page ===== */
+function babies(){try{return JSON.parse(localStorage.getItem('babylog.babies')||'[]')}catch(e){return []}}
+function saveBabies(l){try{localStorage.setItem('babylog.babies',JSON.stringify(l))}catch(e){}}
+function ensureBaby(){
+  if(!FAMILY)return;
+  var l=babies();
+  if(!l.some(function(b){return b.code===FAMILY})){l.push({code:FAMILY,name:''});saveBabies(l)}
+}
+ensureBaby();
+$('title').onclick=function(){if(FAMILY)showTab('baby')};
+function renderBabyPage(){
+  var p=pf();
+  $('bp-name').textContent=p.baby||'Baby';
+  $('bp-age').textContent=ageText(p);
+  $('bp-back').textContent=LANG==='ar'?'رجوع \u203a':'\u2039 Back';
+  var dt='';
+  if(p.bd){try{dt=new Date(p.bd+'T12:00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){}}
+  var rows=[];
+  if(dt)rows.push(['Birth date',dt]);
+  if(p.bw)rows.push(['Birth weight',p.bw+' kg']);
+  if(p.cw)rows.push(['Current weight',p.cw+' kg']);
+  $('bp-details').innerHTML=rows.map(function(r){return '<div class="mh"><div class="n" style="font-weight:700">'+r[0]+'</div><div>'+esc(r[1])+'</div></div>'}).join('')||'<div class="last">Add the birth date and weight in More</div>';
+  if(GUEST){['bp-babies','bp-add','bp-mom'].forEach(function(i){$(i).classList.add('hide')});return}
+  $('bp-mom').classList.remove('hide');$('bp-babies').classList.remove('hide');
+  var l=babies(),h='<h2 style="margin-bottom:8px">Babies on this phone</h2>';
+  l.forEach(function(b){
+    var act=b.code===FAMILY;
+    h+='<div class="mh"><div class="n">\ud83d\udc76 '+esc(b.name||'Baby')+(act?' <span class="bdg bn">Active</span>':'')+'</div>'+(act?'':'<button class="sm ghost" data-switch="'+b.code+'">Switch</button>')+'</div>';
+  });
+  h+='<button class="sm" id="bp-addbtn" style="margin-top:10px">Add Another Baby</button>';
+  $('bp-babies').innerHTML=h;
+}
+$('p-baby').onclick=function(ev){
+  var t=ev.target;
+  if(t.dataset.back){showTab(t.dataset.back);return}
+  if(t.dataset.switch){useFamily(t.dataset.switch);return}
+  if(t.id==='bp-addbtn'){$('bp-add').classList.toggle('hide');return}
+  if(t.id==='bp-mom'){showTab('mom');return}
+  if(t.id==='bp-create'){
+    var nm=$('bp-nname').value.trim();
+    if(!nm){toast('Write the baby name');return}
+    var code=genCode(),l=babies();
+    l.push({code:code,name:nm});saveBabies(l);
+    try{
+      if(ME())localStorage.setItem('babylog.me.'+code,ME());
+      localStorage.setItem('babylog.profile.init',JSON.stringify({baby:nm,dad:pf().dad||'',mom:pf().mom||'',bd:$('bp-nbd').value||'',bw:$('bp-nbw').value||'',cw:''}));
+    }catch(e){}
+    useFamily(code);
+    return;
+  }
+  if(t.id==='bp-join'){
+    var c=normCode($('bp-jcode').value);
+    if(c.length<16){toast('This code looks too short');return}
+    var l2=babies();
+    if(!l2.some(function(b){return b.code===c})){l2.push({code:c,name:''});saveBabies(l2)}
+    try{if(ME())localStorage.setItem('babylog.me.'+c,ME())}catch(e){}
+    useFamily(c);
+  }
+};
+
+/* ===== mom page (stored on this phone only) ===== */
+var MOM={goal:2500,water:[],meds:[],doses:[]},momTab='water',mmEdit=null;
+try{var mr=JSON.parse(localStorage.getItem('babylog.mom')||'null');if(mr)MOM=Object.assign(MOM,mr)}catch(e){}
+MOM.water=MOM.water||[];MOM.meds=MOM.meds||[];MOM.doses=MOM.doses||[];
+(function(){var cut=Date.now()-120*864e5;MOM.water=MOM.water.filter(function(w){return w.t>=cut});MOM.doses=MOM.doses.filter(function(w){return w.t>=cut})})();
+function saveMom(){try{localStorage.setItem('babylog.mom',JSON.stringify(MOM))}catch(e){}}
+function waterTotal(k){var t=0;MOM.water.forEach(function(w){if(dayKey(w.t)===k)t+=w.ml});return t}
+function addWater(ml){
+  ml=Math.round(+ml);
+  if(!(ml>0&&ml<=3000)){toast('Type the amount in ml');return}
+  var en={id:uid(),t:Date.now(),ml:ml};
+  MOM.water.push(en);saveMom();renderWater();
+  toast('Added '+ml+' ml',function(){MOM.water=MOM.water.filter(function(w){return w!==en});saveMom();renderWater()});
+}
+function renderWater(){
+  var today=dayKey(Date.now()),tot=waterTotal(today),goal=MOM.goal||2500,pct=Math.min(1,tot/goal),Y=288-pct*248;
+  $('wrect').style.transform='translateY('+Y+'px)';
+  $('wwave').style.transform='translateY('+Y+'px)';
+  $('w-pct').textContent=Math.round(tot/goal*100)+'%';
+  $('w-total').textContent=tot+' / '+goal+' ml';
+  $('w-msg').textContent=tot>=goal?'Goal reached \ud83c\udf89':(goal-tot)+' ml to go';
+  if(document.activeElement!==$('w-goal'))$('w-goal').value=goal;
+  var list=MOM.water.filter(function(w){return dayKey(w.t)===today}).sort(function(a,b){return b.t-a.t}),h='';
+  list.forEach(function(w){h+='<div class="mh"><div class="n">\ud83d\udca7 '+w.ml+' ml<div class="last" style="font-weight:600">'+hm(w.t)+'</div></div><button class="sm ghost'+(armed==='wd'+w.id?' armed':'')+'" data-wdel="'+w.id+'">'+(armed==='wd'+w.id?'Sure?':'&times;')+'</button></div>'});
+  $('w-log').innerHTML=h||'<div class="last">Nothing logged yet today.</div>';
+  var ks=[],vals=[],sum=0,cntd=0;
+  for(var i=6;i>=0;i--){
+    var ts=Date.now()-i*864e5,d=new Date(ts),k=dayKey(ts),v=waterTotal(k);
+    ks.push(i===0?'Today':WD[d.getDay()]+' '+d.getDate());vals.push([v]);if(v>0){sum+=v;cntd++}
+  }
+  $('w-week').innerHTML=cbox('Last 7 days','Daily total (ml). Average: '+(cntd?Math.round(sum/cntd):0)+' ml per day',barSvg(ks,vals,['#4aa3e8'],function(v){return v},null,7,null));
+}
+function mDoseEntry(id,i){
+  var k=dayKey(Date.now());
+  for(var j=0;j<MOM.doses.length;j++){var e=MOM.doses[j];if(e.medId===id&&e.slot===i&&dayKey(e.t)===k)return e}
+  return null;
+}
+function renderMomMeds(){
+  var all=[];
+  MOM.meds.forEach(function(m){slots(m).forEach(function(s){all.push({m:m,s:s})})});
+  all.sort(function(a,b){return a.s.min-b.s.min});
+  var h='';
+  if(!MOM.meds.length)h='<div class="last">No medicines yet. Add one below.</div>';
+  all.forEach(function(x){
+    var e=mDoseEntry(x.m.id,x.s.i),late=!e&&nowMin()>=x.s.min;
+    h+='<label class="dose"><input type="checkbox" data-md="'+x.m.id+'|'+x.s.i+'"'+(e?' checked':'')+'><span class="dn">'+esc(x.m.name)+'</span><span class="'+(late?'late':'dt')+'">'+(e?'given '+hm(e.t):late?'late ':'')+(e?'':fmin(x.s.min))+'</span></label>';
+  });
+  $('mm-doses').innerHTML=h;
+  var g='';
+  MOM.meds.forEach(function(m){
+    g+='<div class="mh"><div class="n">'+esc(m.name)+'<div class="last">'+m.perDay+'x/day'+(m.perDay>1?' ('+fmin(tmin(m.first))+' to '+fmin(tmin(m.last))+')':' at '+fmin(tmin(m.first)))+'</div></div><button class="sm ghost" data-mren="'+m.id+'">Edit</button><button class="sm ghost'+(armed==='mm'+m.id?' armed':'')+'" data-mdel="'+m.id+'">'+(armed==='mm'+m.id?'Sure?':'&times;')+'</button></div>';
+  });
+  $('mm-mgr').innerHTML=g;
+}
+function renderMom(){
+  var bs=$('mom-tabs').children;
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.mt===momTab);
+  $('mom-water').classList.toggle('hide',momTab!=='water');
+  $('mom-meds').classList.toggle('hide',momTab!=='meds');
+  renderWater();renderMomMeds();
+}
+function mmUI(){$('mm-lastw').classList.toggle('hide',$('mm-n').value==='1')}
+function mmReset(){
+  mmEdit=null;$('mm-name').value='';$('mm-n').value='2';$('mm-first').value='08:00';$('mm-last').value='20:00';
+  $('mm-title').textContent='Add Meds';$('mm-save').textContent='Add';$('mm-cancel').classList.add('hide');mmUI();
+}
+$('mm-n').onchange=mmUI;
+$('mm-cancel').onclick=mmReset;
+$('mm-save').onclick=function(){
+  var name=$('mm-name').value.trim(),n=+$('mm-n').value,f=$('mm-first').value||'08:00',l=$('mm-last').value||f;
+  if(!name){toast('Write the medicine name');return}
+  if(n>1&&tmin(l)<=tmin(f)){toast('Last dose must be after first dose');return}
+  if(n===1)l=f;
+  if(mmEdit){
+    var m=MOM.meds.filter(function(x){return x.id===mmEdit})[0];
+    if(m){m.name=name;m.perDay=n;m.first=f;m.last=l;
+      var k=dayKey(Date.now());
+      MOM.doses=MOM.doses.filter(function(e){return !(e.medId===m.id&&e.slot>=n&&dayKey(e.t)===k)})}
+  }else MOM.meds.push({id:uid(),name:name,perDay:n,first:f,last:l});
+  saveMom();mmReset();renderMomMeds();
+};
+$('mm-doses').onclick=function(ev){
+  var d=ev.target.dataset.md;if(!d)return;
+  var p=d.split('|'),e=mDoseEntry(p[0],+p[1]);
+  if(e)MOM.doses=MOM.doses.filter(function(x){return x!==e});else MOM.doses.push({id:uid(),medId:p[0],slot:+p[1],t:Date.now()});
+  saveMom();renderMomMeds();
+};
+$('mm-mgr').onclick=function(ev){
+  var t=ev.target;
+  if(t.dataset.mren){
+    var m=MOM.meds.filter(function(x){return x.id===t.dataset.mren})[0];if(!m)return;
+    mmEdit=m.id;$('mm-name').value=m.name;$('mm-n').value=String(m.perDay);$('mm-first').value=m.first;$('mm-last').value=m.last;
+    $('mm-title').textContent='Edit medicine';$('mm-save').textContent='Save';$('mm-cancel').classList.remove('hide');mmUI();
+    $('mm-name').scrollIntoView({behavior:'smooth',block:'center'});
+  }else if(t.dataset.mdel){
+    if(armed==='mm'+t.dataset.mdel){
+      var id=t.dataset.mdel;armed=null;
+      MOM.meds=MOM.meds.filter(function(x){return x.id!==id});MOM.doses=MOM.doses.filter(function(x){return x.medId!==id});
+      saveMom();if(mmEdit===id)mmReset();renderMomMeds();
+    }else arm('mm'+t.dataset.mdel);
+  }
+};
+$('mom-tabs').onclick=function(ev){var b=ev.target.closest('button');if(b&&b.dataset.mt){momTab=b.dataset.mt;renderMom()}};
+$('w-quick').onclick=function(ev){var b=ev.target.closest('button');if(b&&b.dataset.wml)addWater(b.dataset.wml)};
+$('w-add').onclick=function(){addWater($('w-in').value);$('w-in').value=''};
+$('w-in').onkeydown=function(e){if(e.key==='Enter')$('w-add').click()};
+$('w-gsave').onclick=function(){
+  var g=Math.round(+$('w-goal').value);
+  if(!(g>=500&&g<=6000)){toast('Type the amount in ml');return}
+  MOM.goal=g;saveMom();renderWater();toast('Saved');
+};
+$('w-log').onclick=function(ev){
+  var id=ev.target.dataset.wdel;if(!id)return;
+  if(armed==='wd'+id){armed=null;MOM.water=MOM.water.filter(function(w){return w.id!==id});saveMom();renderWater()}
+  else arm('wd'+id);
+};
+$('p-mom').onclick=function(ev){var t=ev.target;if(t.dataset.back)showTab(t.dataset.back)};
+mmReset();
+
 resetForm();medFormReset();render();checkAlerts();
 
 /* ===== guests ===== */
 try{var nt0=localStorage.getItem('babylog.notice');if(nt0){localStorage.removeItem('babylog.notice');$('su-notice').textContent=nt0;$('su-notice').classList.remove('hide')}}catch(e){}
-function genGCode(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint32Array(10),o='';crypto.getRandomValues(b);for(var i=0;i<10;i++)o+=a[b[i]%a.length];return o}
+function genGCode(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint32Array(6),o='';crypto.getRandomValues(b);for(var i=0;i<6;i++)o+=a[b[i]%a.length];return o}
 function fmtG(c){return c.replace(/(.{5})(?=.)/g,'$1-')}
 function leftText(ms){var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return (d?d+(d===1?' day ':' days '):'')+(d||h?h+'h ':'')+m+'m'}
 function dtText(ms){try{return new Date(ms).toLocaleString(LOC,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+function guestDoc(fam,key){return doc(fdb,'families',fam,'guests',key)}
 function endGuest(msg){
   try{
     localStorage.removeItem(CODE_KEY);localStorage.removeItem('babylog.guest.'+FAMILY);localStorage.removeItem('babylog.me.'+FAMILY);
@@ -1128,7 +1452,7 @@ function checkGuest(){
   if(!GUEST)return;
   if(Date.now()>=GUEST.exp){endGuest('Your guest access has ended');return}
   if(SYNC.on&&navigator.onLine){
-    getDoc(doc(fdb,'guestKeys',GUEST.key)).then(function(snap){
+    getDoc(guestDoc(FAMILY,GUEST.key)).then(function(snap){
       if(!snap.exists()||!(snap.data().exp>Date.now()))endGuest('Your guest access has ended');
     }).catch(function(){});
   }
@@ -1150,39 +1474,54 @@ function applyRole(){
   }
 }
 $('guestcard').onclick=function(ev){if(ev.target.id==='g-leave'){if(armed==='gleave')endGuest('');else arm('gleave')}};
-/* guest joins from the start screen */
+/* the guest code = family code + a short key; no extra database paths are needed */
 $('su-gjoin').onclick=function(){
   var gc=normCode($('su-gcode').value),nm=$('su-gname').value.trim().replace(/\|/g,'/'),rl=$('su-grole').value.trim().replace(/\|/g,'/');
-  if(gc.length<8){toast('This guest code looks too short');return}
+  if(gc.length!==26){toast('This guest code looks too short');return}
   if(!nm){toast('Write your name');return}
-  getDoc(doc(fdb,'guestKeys',gc)).then(function(snap){
+  var fam=gc.slice(0,20),key=gc.slice(20);
+  getDoc(guestDoc(fam,key)).then(function(snap){
     if(!snap.exists()){toast('Guest code not found or ended');return}
     var v=snap.data();
     if(!(v.exp>Date.now())){toast('This guest code has expired');return}
     try{
-      localStorage.setItem('babylog.guest.'+v.fam,JSON.stringify({key:gc,exp:v.exp,name:nm,role:rl}));
-      localStorage.setItem('babylog.me.'+v.fam,'g|'+nm+'|'+rl);
-      localStorage.setItem(CODE_KEY,v.fam);
+      localStorage.setItem('babylog.guest.'+fam,JSON.stringify({key:key,exp:v.exp,name:nm,role:rl}));
+      localStorage.setItem('babylog.me.'+fam,'g|'+nm+'|'+rl);
+      localStorage.setItem(CODE_KEY,fam);
     }catch(e){}
-    setDoc(doc(fdb,'families',v.fam,'guests',gc),{exp:v.exp,name:nm,role:rl,joined:Date.now()},{merge:true}).catch(function(){}).then(function(){location.reload()});
-  }).catch(function(){toast('Could not check the code. Check your internet')});
+    setDoc(guestDoc(fam,key),{exp:v.exp,name:nm,role:rl,joined:Date.now()},{merge:true}).catch(function(){}).then(function(){location.reload()});
+  }).catch(function(err){try{console.error(err)}catch(e){}toast('Could not check the code. Check your internet')});
 };
 /* parents create and manage guest codes */
 var GL=[],lastGuestText='';
+function guestShareText(key,exp){return 'Baby Log guest code: '+fmtG(FAMILY+key)+'\nOpen: '+location.origin+location.pathname+'\nValid until '+dtText(exp)}
 $('gd').onchange=function(){$('gd-c').classList.toggle('hide',$('gd').value!=='custom')};
+function gdMsg(text,kind){
+  var e=$('gd-err');
+  if(!text){e.classList.add('hide');e.textContent='';return}
+  e.textContent=text;e.className='last'+(kind==='err'?' err':'');e.style.marginTop='10px';
+}
 $('gd-new').onclick=function(){
-  if(!FAMILY||GUEST)return;
-  if(!navigator.onLine){toast('Internet needed');return}
+  if(!FAMILY||GUEST){gdMsg('Only a parent can create a guest code','err');return}
+  if(!navigator.onLine){gdMsg('Internet needed','err');return}
   var days=$('gd').value==='custom'?+$('gd-c').value:+$('gd').value;
-  if(!(days>=1)){toast('Choose how many days');return}
+  if(!(days>=1)){gdMsg('Choose how many days','err');return}
   days=Math.min(60,Math.round(days));
-  var code=genGCode(),exp=Date.now()+days*864e5;
-  Promise.all([setDoc(doc(fdb,'guestKeys',code),{fam:FAMILY,exp:exp}),setDoc(doc(fdb,'families',FAMILY,'guests',code),{exp:exp,created:Date.now()})]).then(function(){
-    lastGuestText='Baby Log guest code: '+fmtG(code)+'\nOpen: '+location.origin+location.pathname+'\nValid until '+dtText(exp);
-    $('gd-out').innerHTML='<div class="code">'+fmtG(code)+'</div><div class="last" style="margin:6px 0">Valid until '+dtText(exp)+'</div><div class="row"><button class="sm" id="gd-copy">Copy</button><button class="sm ghost" id="gd-share">Share</button></div>';
+  var key=genGCode(),exp=Date.now()+days*864e5;
+  $('gd-out').classList.add('hide');
+  gdMsg('Creating the code...');
+  var slow=setTimeout(function(){gdMsg('Taking long... check your internet. Still trying.')},8000);
+  setDoc(guestDoc(FAMILY,key),{exp:exp,created:Date.now()}).then(function(){
+    clearTimeout(slow);gdMsg('');
+    lastGuestText=guestShareText(key,exp);
+    $('gd-out').innerHTML='<div class="code">'+fmtG(FAMILY+key)+'</div><div class="last" style="margin:6px 0">Valid until '+dtText(exp)+'</div><div class="row"><button class="sm" id="gd-copy">Copy</button><button class="sm ghost" id="gd-share">Share</button></div>';
     $('gd-out').classList.remove('hide');
     loadGuests();
-  }).catch(function(){toast('Could not create the code. Check your internet')});
+  }).catch(function(err){
+    clearTimeout(slow);try{console.error(err)}catch(e){}
+    var c=err&&err.code||'';
+    gdMsg(c==='permission-denied'?'Firebase rules do not allow this. Open Firestore > Rules and publish the rules from the update notes.':'Could not create the code: '+(c||(err&&err.message)||'unknown error'),'err');
+  });
 };
 function loadGuests(){
   if(!FAMILY||GUEST||!SYNC.on)return;
@@ -1190,7 +1529,7 @@ function loadGuests(){
     var now=Date.now();GL=[];
     snap.docs.forEach(function(d){
       var v=clean(d.data());v.id=d.id;
-      if(!(v.exp>now)){deleteDoc(doc(fdb,'guestKeys',d.id)).catch(function(){});deleteDoc(d.ref).catch(function(){});return}
+      if(!(v.exp>now)){deleteDoc(d.ref).catch(function(){});return}
       GL.push(v);
     });
     renderGuestList();
@@ -1199,8 +1538,8 @@ function loadGuests(){
 function renderGuestList(){
   var h='';
   (GL||[]).sort(function(a,b){return a.exp-b.exp}).forEach(function(g){
-    var who=g.name?esc(g.name)+(g.role?' ('+esc(g.role)+')':''):'Not used yet \u00b7 '+fmtG(g.id);
-    h+='<div class="mh"><div class="n">'+who+'<div class="last" style="font-weight:600">Valid until '+dtText(g.exp)+'</div></div>'+
+    var who=g.name?esc(g.name)+(g.role?' ('+esc(g.role)+')':''):'Not used yet \u00b7 '+fmtG(FAMILY+g.id);
+    h+='<div class="mh"><div class="n" style="word-break:break-all">'+who+'<div class="last" style="font-weight:600">Valid until '+dtText(g.exp)+'</div></div>'+
     (g.name?'':'<button class="sm ghost" data-gcopy="'+g.id+'">Copy</button>')+
     '<button class="sm ghost'+(armed==='ge'+g.id?' armed':'')+'" data-gend="'+g.id+'">'+(armed==='ge'+g.id?'Sure?':'End now')+'</button></div>';
   });
@@ -1210,12 +1549,14 @@ $('guestscard').onclick=function(ev){
   var t=ev.target,id=t.id;
   if(id==='gd-copy')copyText(lastGuestText);
   else if(id==='gd-share')shareText(lastGuestText);
-  else if(t.dataset.gcopy){copyText('Baby Log guest code: '+fmtG(t.dataset.gcopy)+'\nOpen: '+location.origin+location.pathname)}
-  else if(t.dataset.gend){
+  else if(t.dataset.gcopy){
+    var gg=(GL||[]).filter(function(x){return x.id===t.dataset.gcopy})[0];
+    copyText(guestShareText(t.dataset.gcopy,gg?gg.exp:Date.now()));
+  }else if(t.dataset.gend){
     var gid=t.dataset.gend;
     if(armed==='ge'+gid){
       armed=null;
-      Promise.all([deleteDoc(doc(fdb,'guestKeys',gid)),deleteDoc(doc(fdb,'families',FAMILY,'guests',gid))]).catch(function(){}).then(function(){GL=GL.filter(function(x){return x.id!==gid});renderGuestList()});
+      deleteDoc(guestDoc(FAMILY,gid)).catch(function(){}).then(function(){GL=(GL||[]).filter(function(x){return x.id!==gid});renderGuestList()});
     }else arm('ge'+gid);
   }
 };
