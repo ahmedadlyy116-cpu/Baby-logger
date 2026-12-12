@@ -120,6 +120,14 @@ html[dir=rtl] #title::after{content:' \2039'}
 @media (prefers-reduced-motion:reduce){.wave{animation:none}}
 #wrect,#wwave{transition:transform .9s ease}
 .err{color:var(--bad);font-weight:700}
+.malert{background:linear-gradient(135deg,#4aa3e8,#6fb7f0);color:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.malert.mm{background:linear-gradient(135deg,#e5568f,#f58ab4)}
+.malert .mt{font-weight:800;margin-bottom:6px}
+.malert .mb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.malert .r{display:flex;align-items:center;gap:8px;padding:3px 0}
+.malert .r span{flex:1;font-weight:700}
+.malert button{background:#fff;color:#3d3557;padding:8px 14px;min-height:40px}
+#malerts{position:sticky;top:6px;z-index:15}
 hr{border:0;border-top:2px dashed var(--bd);margin:14px 0}
 svg text{font-family:inherit}
 </style>
@@ -163,7 +171,9 @@ svg text{font-family:inherit}
   </div>
 </div>
 <main>
-<div class="top"><div class="logo">&#128035;</div><div><h1 id="title">Baby Log</h1><div class="last" id="age" style="font-weight:800;color:var(--tx)"></div><div class="last" id="wline" style="font-weight:700"></div><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-inline-start:auto;text-align:end;font-size:13px"></div></div>
+<div class="top"><div class="logo" id="hdrlogo">&#128035;</div><div id="hdrtxt"><h1 id="title">Baby Log</h1><div class="last" id="age" style="font-weight:800;color:var(--tx)"></div><div class="last" id="wline" style="font-weight:700"></div><div class="last" id="today-date"></div></div><div class="last" id="sync" style="margin-inline-start:auto;text-align:end;font-size:13px"></div></div>
+
+<div id="malerts"></div>
 
 <section id="p-home">
   <div id="gbanner" class="banner hide" style="background:linear-gradient(135deg,#6f77dd,#9a8cf0)"></div>
@@ -262,9 +272,13 @@ svg text{font-family:inherit}
 </section>
 <section id="p-baby" class="hide">
   <div class="row" style="margin-bottom:10px"><button class="sm ghost" data-back="home" id="bp-back">Back</button></div>
-  <div class="card">
+  <div class="card" id="bp-top">
     <div class="bhead"><div class="bav">&#128118;</div><div><h1 id="bp-name">Baby</h1><div class="bage" id="bp-age"></div></div></div>
-    <div id="bp-details" style="margin-top:12px"></div>
+    <div id="bp-nickrow" style="margin-top:12px">
+      <label class="l" style="margin-top:0">Display nickname</label>
+      <div class="row"><input id="bp-nick" maxlength="30" autocomplete="off"><button class="sm" id="bp-nicksave">Save</button></div>
+      <div class="last" style="margin-top:6px">Only changes the name shown in the app. The saved name stays the same in Settings.</div>
+    </div>
   </div>
   <div class="card" id="bp-babies"></div>
   <div class="card hide" id="bp-add">
@@ -277,11 +291,21 @@ svg text{font-family:inherit}
     <label class="l" style="margin-top:0">Join a baby with a family code</label><input id="bp-jcode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
     <button id="bp-join" class="ghost" style="width:100%;margin-top:10px;min-height:48px">Join</button>
   </div>
-  <button class="tbtn" id="bp-mom" style="width:100%;background:var(--med)">&#129329; Add Tracking for Mom</button>
+  <div class="card hide" id="bp-edit">
+    <h2 style="margin-bottom:6px">Edit baby</h2>
+    <label class="l" style="margin-top:0">Baby name</label><input id="be-name" maxlength="30" autocomplete="off">
+    <label class="l">Birth date</label><input type="date" id="be-bd">
+    <label class="l">Birth weight (kg)</label><input type="number" id="be-bw" step="0.01" min="0" max="10" inputmode="decimal">
+    <label class="l">Current weight (kg)</label><input type="number" id="be-cw" step="0.01" min="0" max="30" inputmode="decimal">
+    <label class="l">Display nickname</label><input id="be-nick" maxlength="30" autocomplete="off">
+    <div class="last" style="margin-top:6px">Only changes the name shown in the app. The saved name stays the same in Settings.</div>
+    <div class="row" style="margin-top:12px"><button id="be-save" style="flex:1">Save</button><button id="be-cancel" class="ghost">Cancel</button></div>
+  </div>
+  <div class="card" id="bp-momcard"></div>
 </section>
 
 <section id="p-mom" class="hide">
-  <div class="row" style="margin-bottom:10px"><button class="sm ghost" data-back="baby">Back</button></div>
+  <div class="row" id="mom-back" style="margin-bottom:10px"><button class="sm ghost" data-back="baby">Back</button></div>
   <h2 style="margin:0 0 10px;font-size:24px">&#129329; Mom</h2>
   <div class="row" id="mom-tabs" style="margin-bottom:12px"><button class="sd on" data-mt="water">&#128167; Water</button><button class="sd" data-mt="meds">&#128138; Meds</button></div>
 
@@ -375,6 +399,9 @@ Object.assign(EXACT,{'Custom':'مخصص'});
 Object.assign(PHR,{' night sleep, ':' نوم ليل، ',' night sleep':' نوم ليل',' nap':' قيلولة','longest ':'أطول نومة ','Sleep: ':'النوم: '});
 Object.assign(PHR,{'Add Another Baby':'ضيف بيبي تاني','Add Tracking for Mom':'ضيف متابعة لماما','Babies on this phone':'البيبيهات على التليفون ده','Create baby':'اعمل بيبي','Join a baby with a family code':'انضم لبيبي بكود العيلة','Birth weight':'وزن الولادة','Current weight':'الوزن الحالي','Add the birth date and weight in More':'ضيف تاريخ الميلاد والوزن من المزيد','Add Meds':'ضيف أدوية','Edit medicine':'عدّل الدواء','Daily goal (ml)':'الهدف اليومي (مل)','Save goal':'احفظ الهدف','Add water':'ضيف مياه',"Today's water":'مياه النهاردة','Goal reached':'وصلتي للهدف',' ml to go':' مل فاضلين','Nothing logged yet today.':'لسه مفيش تسجيلات النهاردة.','Daily total (ml). Average: ':'الإجمالي اليومي (مل). المتوسط: ','Added ':'اتضاف ','Night Sleep ':'نوم الليل ','Naps ':'قيلولات ','Total sleep ':'إجمالي النوم ','Night sleep: ':'نوم الليل: ','Naps: ':'قيلولات: ','Total sleep: ':'إجمالي النوم: ',' sessions':' جلسات',' session':' جلسة','Sleep summary':'ملخص النوم','Bar = total night sleep that day, under it = number of sessions. Average: ':'العمود = مجموع نوم الليل في اليوم، وتحته عدد المرات. المتوسط: ','Bar = total nap time that day, under it = number of naps. Average: ':'العمود = مجموع وقت القيلولات في اليوم، وتحته عدد القيلولات. المتوسط: ','Creating the code...':'بعمل الكود...','Taking long... check your internet. Still trying.':'بياخد وقت... اتأكد من النت. لسه بحاول.','Firebase rules do not allow this. Open Firestore > Rules and publish the rules from the update notes.':'قواعد Firebase مش بتسمح بده. افتح Firestore > Rules وانشر القواعد من ملاحظات التحديث.','Could not create the code: ':'مقدرتش أعمل الكود: ','Only a parent can create a guest code':'بس الأب أو الأم يقدروا يعملوا كود ضيف','Auto-stopped when ':'اتوقفت تلقائي لما ',' stopped automatically':' وقفت تلقائي',' started':' بدأ','Added':'اتضاف'});
 Object.assign(EXACT,{'Back':'رجوع','Active':'الحالي','Switch':'بدّل','Water':'المياه','Meds':'الأدوية','Nap':'قيلولة','Night Sleep':'نوم الليل','Naps':'قيلولات','Total':'الإجمالي','Baby':'بيبي'});
+Object.assign(PHR,{'Mommy':'مامي','Edit baby':'عدّل البيبي','Display nickname':'اللقب المعروض','Only changes the name shown in the app. The saved name stays the same in Settings.':'بيغيّر الاسم المعروض في التطبيق بس. الاسم المحفوظ بيفضل زي ما هو في الإعدادات.','Track water and medicines for mom, separate from the baby.':'تابع مياه وأدوية ماما، منفصلة عن البيبي.','Tap again to remove from this phone (the cloud data stays)':'دوس تاني عشان تشيله من التليفون ده (البيانات على السحابة بتفضل)','Removed from this phone. Rejoin any time with the family code.':'اتشال من التليفون ده. تقدر ترجع في أي وقت بكود العيلة.','Water ':'مياه ','Bar = total water that day (ml). Average: ':'العمود = مجموع المياه في اليوم (مل). المتوسط: ',' ml per day':' مل في اليوم',' goal ':' الهدف ',' reached on ':' اتحقق في '});
+Object.assign(PHR,{'Time to drink water':'وقت تشربي مياه','Last drink: ':'آخر مرة شربتي: ','Meds overdue':'أدوية متأخرة','Snooze 30 min':'أجّل 30 دقيقة'});
+Object.assign(EXACT,{'Later':'بعدين','Open':'افتح','Taken':'خدتيه','Remove':'احذف','Track':'تابع','View':'اعرض','Viewing':'معروض','Name':'الاسم'});
 const PK=Object.keys(PHR).sort(function(a,b){return b.length-a.length});
 function trText(s){
   if(LANG!=='ar'||s===undefined||s===null||s==='')return s;
@@ -451,16 +478,23 @@ function applyTheme(v){
 }
 try{var th=localStorage.getItem(TKEY)||'';$('nf').value=NF;$('nt').value=NT;applyTheme(th);$('theme').value=th}catch(e){}
 $('theme').onchange=function(){var v=$('theme').value;applyTheme(v);try{localStorage.setItem(TKEY,v)}catch(e){}};
-$('nf').onchange=function(){NF=$('nf').value||NF;try{localStorage.setItem('babylog.nf',NF)}catch(e){}applyTheme(curTheme)};
-$('nt').onchange=function(){NT=$('nt').value||NT;try{localStorage.setItem('babylog.nt',NT)}catch(e){}applyTheme(curTheme)};
+function saveNightTheme(){
+  var a=$('nf').value,b=$('nt').value;
+  if(a)NF=a;if(b)NT=b;
+  try{localStorage.setItem('babylog.nf',NF);localStorage.setItem('babylog.nt',NT)}catch(e){}
+  applyTheme(curTheme);
+}
+['change','input'].forEach(function(ev){$('nf').addEventListener(ev,saveNightTheme);$('nt').addEventListener(ev,saveNightTheme)});
 setInterval(function(){if(curTheme==='time')applyTheme('time')},60000);
 
 /* tabs */
 function showTab(t){
+  var navT=t;
+  if(MODE==='mom'&&t==='home')t='mom';
   if(t==='mom'&&GUEST)return;
   tab=t;if(t==='baby')renderBabyPage();if(t==='mom')renderMom();if(t==='more')setTimeout(loadGuests,0);
   ['home','hist','charts','more','baby','mom'].forEach(function(k){$('p-'+k).classList.toggle('hide',k!==t)});
-  var bs=$('nav').children;for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.t===t);
+  var bs=$('nav').children;for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.t===navT&&(navT!=='baby'&&navT!=='mom'));
   window.scrollTo(0,0);
 }
 $('nav').onclick=function(ev){var b=ev.target.closest('button');if(b&&b.dataset.t)showTab(b.dataset.t)};
@@ -724,7 +758,9 @@ function startEdit(id){
 $('hist').onchange=function(ev){if(ev.target.id==='hd'&&ev.target.value){histDay=ev.target.value;ev.target.blur();renderHist()}};
 $('hist').onclick=function(ev){
   var t=ev.target;
-  if(t.id==='share-day'){shareText(dayText(histDay))}
+  if(t.dataset.mwdel){var wid=t.dataset.mwdel;if(armed==='mw'+wid){armed=null;MOM.water=MOM.water.filter(function(w){return w.id!==wid});saveMom();render()}else arm('mw'+wid)}
+  else if(t.dataset.mddel){var did=t.dataset.mddel;if(armed==='md'+did){armed=null;MOM.doses=MOM.doses.filter(function(w){return w.id!==did});saveMom();render()}else arm('md'+did)}
+  else if(t.id==='share-day'){shareText(dayText(histDay))}
   else if(t.id==='load-older'){loadOlder()}
   else if(t.dataset.nav){var nd=dayShift(histDay,+t.dataset.nav);if(nd<=dayKey(Date.now())){histDay=nd;renderHist()}}
   else if(t.dataset.sl){var pp=t.dataset.sl.split('|'),en2=S.entries.filter(function(y){return y.id===pp[0]})[0];if(en2){en2.side=pp[1];save();render()}}
@@ -743,12 +779,12 @@ function dayTitle(k){
 }
 function renderHist(){
   if(document.activeElement&&document.activeElement.id==='hd')return;
+  if(MODE==='mom'){renderMomHist();return}
   var today=dayKey(Date.now());
   if(SYNC.on&&SYNC.floor&&new Date(histDay+'T00:00:00').getTime()<SYNC.floor&&!SYNC.days[histDay])loadDay(histDay);
   var h='<div class="dnav"><button class="sm ghost" data-nav="-1">'+(LANG==='ar'?'&rsaquo;':'&lsaquo;')+'</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>'+(LANG==='ar'?'&lsaquo;':'&rsaquo;')+'</button></div>';
   var st=dayStats(histDay),dt=st.d['1']+st.d['2']+st.d['12']+st.d.u,ex=expMeds();
-  h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
-  h+=sleepChips(st);
+  h+='<div class="sum" style="margin:10px 0 4px">Feed '+st.fc+' ('+durTxt(st.fm)+') | Sleep '+st.sc+' ('+durTxt(st.sm)+') | Night Sleep '+st.nc+' ('+durTxt(st.nm)+') | Naps '+st.pc+' ('+durTxt(st.pm)+') | Awake '+st.ac+' ('+durTxt(st.am)+') | Tummy '+st.tc+' ('+durTxt(st.tm)+') | Diaper '+dt+' (#1: '+st.d['1']+', #2: '+st.d['2']+', both: '+st.d['12']+')'+(ex?' | Meds '+st.mt+'/'+ex:'')+'</div>';
   h+='<button class="sm ghost" id="share-day" style="margin-top:8px">Share day</button>';
   var rg0=dayRange(histDay);
   var list=S.entries.filter(function(e){return dayKey(e.start)===histDay||(e.type==='sleep'&&e.end&&e.start<rg0[0]&&e.end>rg0[0])}).sort(function(a,b){return b.start-a.start});
@@ -895,6 +931,7 @@ function weightBox(){
   return cbox('\u2696\ufe0f Weight','kg, from birth to the latest',o+'</svg>');
 }
 function renderCharts(){
+  if(MODE==='mom'){renderMomCharts();return}
   var n=+$('range').value,ks=[],ds=[],st=[];
   for(var i=n-1;i>=0;i--){
     var ts=Date.now()-i*864e5,d=new Date(ts),idx=n-1-i;
@@ -913,16 +950,16 @@ function renderCharts(){
     var dl='';try{dl=(q===n-1?'Today':new Date(ds[q]+'T12:00:00').toLocaleDateString(LOC,{weekday:'short',day:'numeric'}))}catch(e){}
     sl+='<div class="cs" style="margin:3px 0"><b>'+dl+'</b>: night '+durTxt(sx.nm)+' \u00b7 naps '+durTxt(sx.pm)+(sx.pc?' ('+sx.pc+')':'')+' \u00b7 longest '+durTxt(sx.lg)+'</div>';
   }
-  h+=cbox('\ud83d\ude34 Sleep summary','Last '+n+' days','<div class="sleepsum">'+ssBox('Night Sleep',cN,dN,'n')+ssBox('Naps',cP,dP,'p')+ssBox('Total',cN+cP,dN+dP,'')+'</div>'+(n<=14?sl:''));
+  if(SHOW_SLEEP_SUMMARY)h+=cbox('\ud83d\ude34 Sleep summary','Last '+n+' days','<div class="sleepsum">'+ssBox('Night Sleep',cN,dN,'n')+ssBox('Naps',cP,dP,'p')+ssBox('Total',cN+cP,dN+dP,'')+'</div>'+(n<=14?sl:''));
   h+=cbox('\ud83c\udf19 Night Sleep','Bar = total night sleep that day, under it = number of sessions. Average: '+fmtD(avgOf(st,function(x){return x.nm}))+' per day',
-    barSvg(ks,st.map(function(x){return[x.nm]}),['var(--sleep)'],fmtD,cnt(function(x){return x.nc}),n,fmtD));
+    barSvg(ks,st.map(function(x){return[x.nm]}),['var(--sleep)'],fmtD,cnt(function(x){return x.nc}),n));
   h+=cbox('\u2600\ufe0f Naps','Bar = total nap time that day, under it = number of naps. Average: '+fmtD(avgOf(st,function(x){return x.pm}))+' per day',
-    barSvg(ks,st.map(function(x){return[x.pm]}),['var(--nap)'],fmtD,cnt(function(x){return x.pc}),n,fmtD));
+    barSvg(ks,st.map(function(x){return[x.pm]}),['var(--nap)'],fmtD,cnt(function(x){return x.pc}),n));
   h+=cbox('\ud83e\udd38 Tummy time','Bar = total time that day, under it = number of sessions. Average: '+fmtD(avgOf(st,function(x){return x.tm}))+' per day',
     barSvg(ks,st.map(function(x){return[x.tm]}),['var(--tummy)'],fmtD,cnt(function(x){return x.tc}),n));
   var dtot=function(x){return x.d['1']+x.d['2']+x.d['12']+x.d.u};
   h+=cbox('\ud83e\uddf7 Diapers','Changes per day. <span style="color:var(--d1)">\u25cf</span> #1 <span style="color:var(--d2)">\u25cf</span> #2 <span style="color:var(--d12)">\u25cf</span> both. Average: '+avgOf(st,dtot).toFixed(1)+' per day',
-    barSvg(ks,st.map(function(x){return[x.d['1']+x.d.u,x.d['2'],x.d['12']]}),['var(--d1)','var(--d2)','var(--d12)'],function(v){return v},null,n,function(v){return v}));
+    barSvg(ks,st.map(function(x){return[x.d['1']+x.d.u,x.d['2'],x.d['12']]}),['var(--d1)','var(--d2)','var(--d12)'],function(v){return v},null,n));
   var ex=expMeds(),first=Infinity;
   S.entries.forEach(function(e){if(e.start<first)first=e.start});
   var fk=first===Infinity?'9999':dayKey(first),tk=dayKey(Date.now());
@@ -970,7 +1007,7 @@ function render(){
     $('tm-'+t).style.opacity=x&&!x.run?.5:1;
     $('tm-'+t).classList.toggle('pulse',!!(x&&x.run));
   });
-  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();updateWake();renderGuest();renderGuestList();renderBabyPage();if(tab==='mom')renderMom();
+  renderHeader();renderFamily();renderSides();renderAwake();renderMeds();renderMedMgr();renderDue();renderHist();renderCharts();renderLast();tick();notifBtn();updateWake();renderGuest();renderGuestList();renderBabyPage();if(tab==='mom')renderMom();renderMomAlerts();
 }
 
 /* shared sync (Firestore) */
@@ -1092,7 +1129,11 @@ function byName(e){
 function profDoc(){return doc(fdb,'families',FAMILY,'profile','info')}
 function onProfile(snap){
   if(!snap.exists())return;
-  S.profile=clean(snap.data());persist();render();
+  var v=clean(snap.data()),old=S.profile||{};
+  /* never let a stale or older profile copy wipe the night-sleep window this phone already has */
+  if(!v.sf&&old.sf)v.sf=old.sf;
+  if(!v.st&&old.st)v.st=old.st;
+  S.profile=v;persist();render();
 }
 var newCode='',suMe=null;
 if(!FAMILY)$('setup').classList.remove('hide');
@@ -1175,13 +1216,38 @@ function updateDate(){
 }
 function renderHeader(){
   var p=pf();
-  $('age').textContent=ageText(p);
-  $('wline').textContent=weightText(p);
-  $('title').textContent=p.baby?'Baby '+p.baby:'Baby Log';
+  if(MODE==='mom'){
+    $('title').textContent='Mommy';
+    $('age').textContent=momName();
+    $('wline').textContent='';
+    $('hdrlogo').textContent='\ud83e\udd31';
+    document.title=trText('Mommy');
+  }else{
+    var bn=nickOf(FAMILY)||p.baby;
+    $('title').textContent=bn?'Baby '+bn:'Baby Log';
+    $('age').textContent=ageText(p);
+    $('wline').textContent=weightText(p);
+    $('hdrlogo').textContent='\ud83d\udc23';
+    document.title=trText(bn?'Baby '+bn+' - Log':'Baby Log');
+  }
   updateDate();
-  document.title=trText(p.baby?'Baby '+p.baby+' - Log':'Baby Log');
+  var l=babies(),ch=false;
+  l.forEach(function(b){if(b.code===FAMILY&&p.baby&&b.name!==p.baby){b.name=p.baby;ch=true}});
+  if(ch)saveBabies(l);
 }
 buildFamily();
+/* the night-sleep window saves the moment it changes (it used to wait for the Save button and was reset by any refresh) */
+function saveNightSleep(){
+  var a=$('fp-sf').value,b=$('fp-st').value;
+  if(!a||!b)return;
+  var p=pf();
+  if((p.sf||'19:00')===a&&(p.st||'06:00')===b)return;
+  S.profile=Object.assign({},p,{sf:a,st:b});
+  persist();
+  if(SYNC.on)setDoc(profDoc(),clean(S.profile)).catch(fail);
+  render();
+}
+if($('fp-sf')&&$('fp-st'))['change','input'].forEach(function(ev){$('fp-sf').addEventListener(ev,saveNightSleep);$('fp-st').addEventListener(ev,saveNightSleep)});
 function backupData(list){return JSON.stringify({app:'babylog',version:1,exportedAt:new Date().toISOString(),profile:S.profile||{},meds:S.meds,mom:MOM,entries:(list||S.entries).slice().sort(function(a,b){return a.start-b.start})},null,1)}
 $('bk-export').onclick=function(){
   var go=function(list){
@@ -1253,7 +1319,8 @@ $('famcard').onclick=function(ev){
     toast('Saved');render();
   }
 };
-/* ===== baby page ===== */
+/* ===== profiles: babies and mom ===== */
+var SHOW_SLEEP_SUMMARY=false;
 function babies(){try{return JSON.parse(localStorage.getItem('babylog.babies')||'[]')}catch(e){return []}}
 function saveBabies(l){try{localStorage.setItem('babylog.babies',JSON.stringify(l))}catch(e){}}
 function ensureBaby(){
@@ -1262,35 +1329,123 @@ function ensureBaby(){
   if(!l.some(function(b){return b.code===FAMILY})){l.push({code:FAMILY,name:''});saveBabies(l)}
 }
 ensureBaby();
-$('title').onclick=function(){if(FAMILY)showTab('baby')};
+function nickOf(code){try{return localStorage.getItem('babylog.nick.'+code)||''}catch(e){return ''}}
+function setNick(code,v){try{if(v)localStorage.setItem('babylog.nick.'+code,v);else localStorage.removeItem('babylog.nick.'+code)}catch(e){}}
+var MODE='baby',MP={on:false,name:'',nick:''},beCode=null;
+try{MODE=localStorage.getItem('babylog.mode')==='mom'?'mom':'baby'}catch(e){}
+try{MP=Object.assign(MP,JSON.parse(localStorage.getItem('babylog.momprofile')||'{}'))}catch(e){}
+if(GUEST||!MP.on||!FAMILY)MODE='baby';
+function saveMP(){try{localStorage.setItem('babylog.momprofile',JSON.stringify(MP))}catch(e){}}
+function momName(){return MP.nick||MP.name||pf().mom||''}
+function setMode(m){
+  MODE=(m==='mom'&&MP.on&&!GUEST)?'mom':'baby';
+  try{localStorage.setItem('babylog.mode',MODE)}catch(e){}
+  render();showTab('home');
+}
+$('hdrlogo').onclick=function(){if(FAMILY)showTab('baby')};
+$('hdrtxt').onclick=function(){if(FAMILY)showTab('baby')};
 function renderBabyPage(){
   var p=pf();
-  $('bp-name').textContent=p.baby||'Baby';
+  $('bp-name').textContent=nickOf(FAMILY)||p.baby||'Baby';
   $('bp-age').textContent=ageText(p);
   $('bp-back').textContent=LANG==='ar'?'رجوع \u203a':'\u2039 Back';
-  var dt='';
-  if(p.bd){try{dt=new Date(p.bd+'T12:00:00').toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}catch(e){}}
-  var rows=[];
-  if(dt)rows.push(['Birth date',dt]);
-  if(p.bw)rows.push(['Birth weight',p.bw+' kg']);
-  if(p.cw)rows.push(['Current weight',p.cw+' kg']);
-  $('bp-details').innerHTML=rows.map(function(r){return '<div class="mh"><div class="n" style="font-weight:700">'+r[0]+'</div><div>'+esc(r[1])+'</div></div>'}).join('')||'<div class="last">Add the birth date and weight in More</div>';
-  if(GUEST){['bp-babies','bp-add','bp-mom'].forEach(function(i){$(i).classList.add('hide')});return}
-  $('bp-mom').classList.remove('hide');$('bp-babies').classList.remove('hide');
+  if(document.activeElement!==$('bp-nick'))$('bp-nick').value=nickOf(FAMILY);
+  if(GUEST){['bp-nickrow','bp-babies','bp-add','bp-edit','bp-momcard'].forEach(function(i){$(i).classList.add('hide')});return}
+  $('bp-nickrow').classList.remove('hide');$('bp-babies').classList.remove('hide');$('bp-momcard').classList.remove('hide');
+  if(document.activeElement&&document.activeElement.tagName==='INPUT'&&$('p-baby').contains(document.activeElement))return;
   var l=babies(),h='<h2 style="margin-bottom:8px">Babies on this phone</h2>';
   l.forEach(function(b){
-    var act=b.code===FAMILY;
-    h+='<div class="mh"><div class="n">\ud83d\udc76 '+esc(b.name||'Baby')+(act?' <span class="bdg bn">Active</span>':'')+'</div>'+(act?'':'<button class="sm ghost" data-switch="'+b.code+'">Switch</button>')+'</div>';
+    var isAct=b.code===FAMILY,viewing=isAct&&MODE==='baby',nm=nickOf(b.code)||b.name||'Baby';
+    h+='<div class="mh" style="flex-wrap:wrap"><div class="n">\ud83d\udc76 '+esc(nm)+(viewing?' <span class="bdg bn">Viewing</span>':'')+'</div>'+
+      (viewing?'':'<button class="sm" data-switch="'+b.code+'">'+(isAct?'View':'Switch')+'</button>')+
+      '<button class="sm ghost" data-bedit="'+b.code+'">Edit</button>'+
+      '<button class="sm ghost'+(armed==='bd'+b.code?' armed':'')+'" data-bdel="'+b.code+'">'+(armed==='bd'+b.code?'Sure?':'Remove')+'</button></div>';
   });
   h+='<button class="sm" id="bp-addbtn" style="margin-top:10px">Add Another Baby</button>';
   $('bp-babies').innerHTML=h;
+  var m='';
+  if(!MP.on){
+    m='<h2 style="margin-bottom:6px">\ud83e\udd31 Mommy</h2><div class="last" style="margin-bottom:10px">Track water and medicines for mom, separate from the baby.</div><button class="tbtn" id="mp-add" style="width:100%;background:var(--med)">Add Tracking for Mom</button>';
+  }else{
+    m='<div class="bhead"><div class="bav" style="background:linear-gradient(135deg,#ffc2dc,#ffd9a8)">\ud83e\udd31</div><div><h1 style="font-size:26px">Mommy</h1><div class="bage">'+esc(momName())+'</div></div></div>'+
+      '<label class="l">Name</label><input id="mp-name" maxlength="30" autocomplete="off">'+
+      '<label class="l">Display nickname</label><input id="mp-nick" maxlength="30" autocomplete="off">'+
+      '<div class="last" style="margin-top:6px">Only changes the name shown in the app. The saved name stays the same in Settings.</div>'+
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="sm" id="mp-save">Save</button>'+(MODE==='mom'?'<span class="bdg bn">Viewing</span>':'<button class="sm" id="mp-track">Track</button>')+'<button class="sm ghost'+(armed==='mpdel'?' armed':'')+'" id="mp-del">'+(armed==='mpdel'?'Sure?':'Remove')+'</button></div>';
+  }
+  $('bp-momcard').innerHTML=m;
+  if($('mp-name')){$('mp-name').value=MP.name||pf().mom||'';$('mp-nick').value=MP.nick||''}
+}
+function editBaby(code){
+  beCode=code;
+  var nm=(babies().filter(function(b){return b.code===code})[0]||{}).name||'';
+  function fill(p){$('be-name').value=p.baby||nm||'';$('be-bd').value=p.bd||'';$('be-bw').value=p.bw||'';$('be-cw').value=p.cw||''}
+  $('be-nick').value=nickOf(code);
+  $('bp-edit').classList.remove('hide');
+  if(code===FAMILY)fill(pf());
+  else{
+    fill({});
+    getDoc(doc(fdb,'families',code,'profile','info')).then(function(snap){if(snap.exists()&&beCode===code)fill(snap.data())}).catch(function(){});
+  }
+  $('bp-edit').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function saveBabyEdit(){
+  var code=beCode;if(!code)return;
+  var nm=$('be-name').value.trim();
+  if(!nm){toast('Write the baby name');return}
+  var f={baby:nm,bd:$('be-bd').value||'',bw:$('be-bw').value||'',cw:$('be-cw').value||''};
+  setNick(code,$('be-nick').value.trim());
+  if(code===FAMILY){
+    var old=pf(),wh=(old.wh||[]).slice();
+    if(f.cw&&f.cw!==(old.cw||'')){var tk=dayKey(Date.now());wh=wh.filter(function(x){return x.d!==tk});wh.push({d:tk,w:+f.cw});wh=wh.slice(-200)}
+    S.profile=Object.assign({},old,f,{wh:wh});persist();
+    if(SYNC.on)setDoc(profDoc(),clean(S.profile)).catch(fail);
+  }else{
+    setDoc(doc(fdb,'families',code,'profile','info'),f,{merge:true}).catch(function(){toast('Could not save. Check your internet')});
+  }
+  var l=babies();l.forEach(function(b){if(b.code===code)b.name=nm});saveBabies(l);
+  $('bp-edit').classList.add('hide');beCode=null;render();toast('Saved');
+}
+function removeBaby(code){
+  var l=babies().filter(function(b){return b.code!==code});saveBabies(l);
+  try{['babylog.v2.','babylog.me.','babylog.nick.','babylog.guest.'].forEach(function(k){localStorage.removeItem(k+code)})}catch(e){}
+  if(beCode===code){beCode=null;$('bp-edit').classList.add('hide')}
+  if(code===FAMILY){
+    /* the active baby was removed: move to another baby, or back to the start screen if none is left */
+    try{
+      if(l.length){localStorage.setItem(CODE_KEY,l[0].code);localStorage.setItem('babylog.mode','baby')}
+      else{localStorage.removeItem(CODE_KEY);localStorage.setItem('babylog.mode','baby')}
+    }catch(e){}
+    location.reload();
+  }else{render();toast('Removed from this phone. Rejoin any time with the family code.')}
 }
 $('p-baby').onclick=function(ev){
   var t=ev.target;
   if(t.dataset.back){showTab(t.dataset.back);return}
-  if(t.dataset.switch){useFamily(t.dataset.switch);return}
+  if(t.dataset.switch){
+    if(t.dataset.switch===FAMILY){setMode('baby')}
+    else{try{localStorage.setItem('babylog.mode','baby')}catch(e){}useFamily(t.dataset.switch)}
+    return;
+  }
+  if(t.dataset.bedit){editBaby(t.dataset.bedit);return}
+  if(t.dataset.bdel){
+    var cd=t.dataset.bdel;
+    if(armed==='bd'+cd){armed=null;removeBaby(cd)}
+    else{arm('bd'+cd);toast('Tap again to remove from this phone (the cloud data stays)')}
+    return;
+  }
   if(t.id==='bp-addbtn'){$('bp-add').classList.toggle('hide');return}
-  if(t.id==='bp-mom'){showTab('mom');return}
+  if(t.id==='be-save'){saveBabyEdit();return}
+  if(t.id==='be-cancel'){$('bp-edit').classList.add('hide');beCode=null;return}
+  if(t.id==='bp-nicksave'){setNick(FAMILY,$('bp-nick').value.trim());render();toast('Saved');return}
+  if(t.id==='mp-add'){MP.on=true;MP.name=MP.name||pf().mom||'';saveMP();setMode('mom');return}
+  if(t.id==='mp-save'){MP.name=$('mp-name').value.trim();MP.nick=$('mp-nick').value.trim();saveMP();render();toast('Saved');return}
+  if(t.id==='mp-track'){setMode('mom');return}
+  if(t.id==='mp-del'){
+    if(armed==='mpdel'){armed=null;MP={on:false,name:'',nick:''};saveMP();if(MODE==='mom')setMode('baby');else render()}
+    else arm('mpdel');
+    return;
+  }
   if(t.id==='bp-create'){
     var nm=$('bp-nname').value.trim();
     if(!nm){toast('Write the baby name');return}
@@ -1298,6 +1453,7 @@ $('p-baby').onclick=function(ev){
     l.push({code:code,name:nm});saveBabies(l);
     try{
       if(ME())localStorage.setItem('babylog.me.'+code,ME());
+      localStorage.setItem('babylog.mode','baby');
       localStorage.setItem('babylog.profile.init',JSON.stringify({baby:nm,dad:pf().dad||'',mom:pf().mom||'',bd:$('bp-nbd').value||'',bw:$('bp-nbw').value||'',cw:''}));
     }catch(e){}
     useFamily(code);
@@ -1308,17 +1464,71 @@ $('p-baby').onclick=function(ev){
     if(c.length<16){toast('This code looks too short');return}
     var l2=babies();
     if(!l2.some(function(b){return b.code===c})){l2.push({code:c,name:''});saveBabies(l2)}
-    try{if(ME())localStorage.setItem('babylog.me.'+c,ME())}catch(e){}
+    try{if(ME())localStorage.setItem('babylog.me.'+c,ME());localStorage.setItem('babylog.mode','baby')}catch(e){}
     useFamily(c);
   }
 };
+/* mom history and charts (separate from the baby) */
+function momExpected(){return MOM.meds.reduce(function(a,m){return a+m.perDay},0)}
+function momTaken(k){var c=0;MOM.doses.forEach(function(d){if(dayKey(d.t)===k)c++});return c}
+function histNavHTML(){
+  var today=dayKey(Date.now());
+  return '<div class="dnav"><button class="sm ghost" data-nav="-1">'+(LANG==='ar'?'&rsaquo;':'&lsaquo;')+'</button><div class="dsel"><span>'+dayTitle(histDay)+' &#9662;</span><input type="date" id="hd" value="'+histDay+'" max="'+today+'"></div><button class="sm ghost" data-nav="1"'+(histDay>=today?' disabled style="opacity:.3"':'')+'>'+(LANG==='ar'?'&lsaquo;':'&rsaquo;')+'</button></div>';
+}
+function renderMomHist(){
+  if(document.activeElement&&document.activeElement.id==='hd')return;
+  var goal=MOM.goal||2500,tot=waterTotal(histDay),ex=momExpected(),tk=momTaken(histDay);
+  var h=histNavHTML();
+  h+='<div class="sum" style="margin:10px 0 4px">Water '+tot+' ml ('+Math.round(tot/goal*100)+'%) | Meds '+tk+'/'+ex+'</div>';
+  var items=[];
+  MOM.water.forEach(function(w){if(dayKey(w.t)===histDay)items.push({t:w.t,k:'w',id:w.id,txt:'\ud83d\udca7 Water '+w.ml+' ml'})});
+  MOM.doses.forEach(function(d){
+    if(dayKey(d.t)===histDay){var m=MOM.meds.filter(function(x){return x.id===d.medId})[0];items.push({t:d.t,k:'d',id:d.id,txt:'\ud83d\udc8a '+(m?esc(m.name):'Meds')+' (dose '+(d.slot+1)+')'})}
+  });
+  items.sort(function(a,b){return b.t-a.t});
+  if(!items.length)h+='<div class="last" style="margin-top:10px">Nothing logged this day.</div>';
+  items.forEach(function(it){
+    var key=(it.k==='w'?'mw':'md')+it.id;
+    h+='<div class="h"><span class="dot" style="background:'+(it.k==='w'?'#4aa3e8':'var(--med)')+'"></span><div class="i"><div>'+it.txt+'</div><div class="s">'+hm(it.t)+'</div></div><button class="sm ghost'+(armed===key?' armed':'')+'" data-'+(it.k==='w'?'mwdel':'mddel')+'="'+it.id+'">'+(armed===key?'Sure?':'&times;')+'</button></div>';
+  });
+  $('hist').innerHTML=h;
+}
+function renderMomCharts(){
+  var n=+$('range').value,ks=[],ds=[],vals=[];
+  for(var i=n-1;i>=0;i--){
+    var ts=Date.now()-i*864e5,d=new Date(ts),idx=n-1-i,k=dayKey(ts);
+    ds.push(k);vals.push(waterTotal(k));
+    ks.push(n<=7?(i===0?'Today':WD[d.getDay()]+' '+d.getDate()):n<=14?String(d.getDate()):(idx%5===0?String(d.getDate()):''));
+  }
+  var goal=MOM.goal||2500,sum=0,c=0,hit=0;
+  vals.forEach(function(v){if(v>0){sum+=v;c++}if(v>=goal)hit++});
+  var h=cbox('\ud83d\udca7 Water','Bar = total water that day (ml). Average: '+(c?Math.round(sum/c):0)+' ml per day \u00b7 goal '+goal+' ml reached on '+hit+' days',barSvg(ks,vals.map(function(v){return[v]}),['#4aa3e8'],function(v){return v},null,n));
+  var ex=momExpected(),first=Infinity;
+  MOM.doses.forEach(function(d){if(d.t<first)first=d.t});
+  var fk=first===Infinity?'9999':dayKey(first),tk=dayKey(Date.now()),W=340,bw=W/n,r=Math.min(bw*0.38,16);
+  var m='<svg viewBox="0 0 340 70" width="100%">';
+  ds.forEach(function(k,i){
+    var cx=i*bw+bw/2,col='var(--bd)',tx='',t=momTaken(k);
+    if(ex&&k>=fk){
+      if(t>=ex){col='var(--dip)';tx='\u2713'}
+      else if(t>0){col='#ffb84d';tx=t+'/'+ex}
+      else if(k<tk){col='var(--bad)';tx='\u2715'}
+    }
+    m+='<circle cx="'+cx+'" cy="26" r="'+r+'" fill="'+col+'"/>';
+    if(tx)m+='<text x="'+cx+'" y="'+(26+r*0.36)+'" font-size="'+Math.max(r*0.95,8)+'" font-weight="700" text-anchor="middle" fill="#fff">'+tx+'</text>';
+    if(ks[i]!=='')m+='<text x="'+cx+'" y="62" font-size="'+(n<=7?12:10)+'" text-anchor="middle" fill="var(--mu)">'+ks[i]+'</text>';
+  });
+  m+='</svg>';
+  h+=cbox('\ud83d\udc8a Meds',ex?'<span style="color:var(--dip)">\u25cf</span> all doses taken <span style="color:#ffb84d">\u25cf</span> some <span style="color:var(--bad)">\u25cf</span> missed':'No medicines set yet',m);
+  $('charts').innerHTML=h;
+}
 
 /* ===== mom page (stored on this phone only) ===== */
 var MOM={goal:2500,water:[],meds:[],doses:[]},momTab='water',mmEdit=null;
 try{var mr=JSON.parse(localStorage.getItem('babylog.mom')||'null');if(mr)MOM=Object.assign(MOM,mr)}catch(e){}
 MOM.water=MOM.water||[];MOM.meds=MOM.meds||[];MOM.doses=MOM.doses||[];
 (function(){var cut=Date.now()-120*864e5;MOM.water=MOM.water.filter(function(w){return w.t>=cut});MOM.doses=MOM.doses.filter(function(w){return w.t>=cut})})();
-function saveMom(){try{localStorage.setItem('babylog.mom',JSON.stringify(MOM))}catch(e){}}
+function saveMom(){try{localStorage.setItem('babylog.mom',JSON.stringify(MOM))}catch(e){}try{renderMomAlerts()}catch(e){}}
 function waterTotal(k){var t=0;MOM.water.forEach(function(w){if(dayKey(w.t)===k)t+=w.ml});return t}
 function addWater(ml){
   ml=Math.round(+ml);
@@ -1368,6 +1578,7 @@ function renderMomMeds(){
   $('mm-mgr').innerHTML=g;
 }
 function renderMom(){
+  $('mom-back').classList.toggle('hide',MODE==='mom');
   var bs=$('mom-tabs').children;
   for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.mt===momTab);
   $('mom-water').classList.toggle('hide',momTab!=='water');
@@ -1432,7 +1643,64 @@ $('w-log').onclick=function(ev){
 $('p-mom').onclick=function(ev){var t=ev.target;if(t.dataset.back)showTab(t.dataset.back)};
 mmReset();
 
+/* ===== mom reminders (shown on every screen) ===== */
+var MA={wDismiss:0,mSnooze:0},alerted={},lastMA='';
+try{MA=Object.assign(MA,JSON.parse(localStorage.getItem('babylog.malert')||'{}'))}catch(e){}
+function saveMA(){try{localStorage.setItem('babylog.malert',JSON.stringify(MA))}catch(e){}}
+function lastWaterTs(){var t=0;MOM.water.forEach(function(w){if(w.t>t)t=w.t});return t}
+function momOverdue(){
+  var o=[];
+  if(!MP.on||GUEST)return o;
+  MOM.meds.forEach(function(m){slots(m).forEach(function(s){if(!mDoseEntry(m.id,s.i)&&nowMin()>=s.min)o.push({m:m,s:s})})});
+  return o.sort(function(a,b){return a.s.min-b.s.min});
+}
+function waterDue(){
+  if(!MP.on||GUEST)return false;
+  var now=Date.now(),hr=new Date().getHours();
+  if(hr<7||hr>=23)return false;
+  if(waterTotal(dayKey(now))>=(MOM.goal||2500))return false;
+  return now-lastWaterTs()>=3600000&&now-(MA.wDismiss||0)>=3600000;
+}
+function pingMom(key,title,body){
+  if(alerted[key])return;
+  alerted[key]=1;
+  beep();
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification(trText(title),{body:trText(body||'')})}catch(e){}
+}
+function renderMomAlerts(){
+  var h='',now=Date.now();
+  if(MP.on&&!GUEST){
+    if(waterDue()){
+      var lw=lastWaterTs();
+      h+='<div class="malert"><div class="mt">\ud83d\udca7 Time to drink water</div>'+(lw?'<div style="margin-bottom:6px;font-weight:600">Last drink: '+ago(lw)+'</div>':'')+'<div class="mb"><button data-ma="w250">+250 ml</button><button data-ma="wopen">Open</button><button data-ma="wlater">Later</button></div></div>';
+      pingMom('w'+Math.floor(now/3600000),'Time to drink water','');
+    }
+    var od=momOverdue();
+    if(od.length&&now>=(MA.mSnooze||0)){
+      h+='<div class="malert mm"><div class="mt">\ud83d\udc8a Meds overdue</div>';
+      od.forEach(function(x){
+        h+='<div class="r"><span>'+esc(x.m.name)+' - '+fmin(x.s.min)+'</span><button data-ma="take" data-mid="'+x.m.id+'" data-slot="'+x.s.i+'">Taken</button></div>';
+        pingMom('m'+dayKey(now)+x.m.id+x.s.i,'Meds overdue',x.m.name+' - '+fmin(x.s.min));
+      });
+      h+='<div class="mb" style="margin-top:6px"><button data-ma="mopen">Open</button><button data-ma="msnooze">Snooze 30 min</button></div></div>';
+    }
+  }
+  if(h===lastMA)return;
+  lastMA=h;$('malerts').innerHTML=h;
+}
+$('malerts').onclick=function(ev){
+  var t=ev.target,a=t.dataset.ma;if(!a)return;
+  if(a==='w250')addWater(250);
+  else if(a==='wlater'){MA.wDismiss=Date.now();saveMA();renderMomAlerts()}
+  else if(a==='wopen'){momTab='water';setMode('mom')}
+  else if(a==='mopen'){momTab='meds';setMode('mom')}
+  else if(a==='msnooze'){MA.mSnooze=Date.now()+30*60000;saveMA();renderMomAlerts()}
+  else if(a==='take'){MOM.doses.push({id:uid(),medId:t.dataset.mid,slot:+t.dataset.slot,t:Date.now()});saveMom();render()}
+};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')renderMomAlerts()});
+
 resetForm();medFormReset();render();checkAlerts();
+if(MODE==='mom')showTab('home');
 
 /* ===== guests ===== */
 try{var nt0=localStorage.getItem('babylog.notice');if(nt0){localStorage.removeItem('babylog.notice');$('su-notice').textContent=nt0;$('su-notice').classList.remove('hide')}}catch(e){}
@@ -1567,7 +1835,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 initSync();
 setInterval(tick,1000);
 setInterval(updateDate,15000);
-setInterval(function(){renderLast();renderMeds();renderDue();renderCharts();checkAlerts()},30000);
+setInterval(function(){renderLast();renderMeds();renderDue();renderCharts();checkAlerts();renderMomAlerts()},30000);
 })();
 </script>
 </body>
