@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function okCode(code) {
+      return code.size() >= 16 && code.size() <= 40 && code.matches('^[A-Za-z0-9]+$');
+    }
+    function optStr(d, k, n) {
+      return !(k in d) || (d[k] is string && d[k].size() <= n);
+    }
+    function optNum(d, k, lo, hi) {
+      return !(k in d) || (d[k] is number && d[k] >= lo && d[k] <= hi);
+    }
+
+    // ---------- shapes of every document the app writes ----------
+    function validLog(d, id) {
+      return d.keys().hasOnly(['id','by','type','start','end','dur','kind','side','ml','slot','medId','name','note'])
+        && d.keys().hasAll(['id','type','start'])
+        && d.id == id
+        && id.matches('^[A-Za-z0-9_-]{1,64}$')
+        && d.type in ['feed','sleep','diaper','med','awake','tummy']
+        && d.start is number && d.start >= 1500000000000 && d.start <= 4000000000000
+        && (!('end' in d) || d.end == null || (d.end is number && d.end >= 1500000000000 && d.end <= 4000000000000))
+        && optNum(d, 'dur', 0, 604800000)
+        && optStr(d, 'by', 80) && optStr(d, 'name', 60) && optStr(d, 'note', 140) && optStr(d, 'medId', 40)
+        && (!('kind' in d) || d.kind in ['1','2','12'])
+        && (!('side' in d) || (d.side is string && d.side.matches('^[LRB]{1,8}$')))
+        && optNum(d, 'ml', 0, 2000)
+        && optNum(d, 'slot', 0, 12);
+    }
+    function validMomLog(d, id) {
+      return d.keys().hasOnly(['id','type','t','ml','medId','slot','by'])
+        && d.keys().hasAll(['id','type','t'])
+        && d.id == id
+        && id.matches('^[A-Za-z0-9_-]{1,64}$')
+        && d.type in ['water','dose']
+        && d.t is number && d.t >= 1500000000000 && d.t <= 4000000000000
+        && optStr(d, 'by', 80) && optStr(d, 'medId', 40)
+        && (d.type == 'water'
+              ? ('ml' in d && d.ml is number && d.ml >= 1 && d.ml <= 3000)
+              : ('medId' in d && 'slot' in d && d.slot is number && d.slot >= 0 && d.slot <= 12));
+    }
+    function validState(d) {
+      return d.keys().hasOnly(['timers','awake','nextSide','meds'])
+        && d.keys().hasAll(['timers','meds'])
+        && d.timers is map
+        && d.meds is list && d.meds.size() <= 20
+        && (!('awake' in d) || d.awake == null || d.awake is map)
+        && (!('nextSide' in d) || (d.nextSide is string && d.nextSide.size() <= 1));
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(['baby','dad','mom','bd','bw','cw','wh','sf','st'])
+        && optStr(d, 'baby', 60) && optStr(d, 'dad', 60) && optStr(d, 'mom', 60)
+        && optStr(d, 'bd', 10) && optStr(d, 'bw', 8) && optStr(d, 'cw', 8)
+        && optStr(d, 'sf', 5) && optStr(d, 'st', 5)
+        && (!('wh' in d) || (d.wh is list && d.wh.size() <= 200));
+    }
+    function validMomInfo(d) {
+      return d.keys().hasOnly(['on','goal','meds'])
+        && d.keys().hasAll(['on'])
+        && d.on is bool
+        && optNum(d, 'goal', 500, 6000)
+        && (!('meds' in d) || (d.meds is list && d.meds.size() <= 20));
+    }
+    function validGuest(d, g) {
+      return d.keys().hasOnly(['exp','created','name','role','joined'])
+        && g.matches('^[A-Za-z0-9]{4,12}$')
+        && d.exp is number && d.exp >= 1500000000000 && d.exp <= request.time.toMillis() + 5270400000
+        && optNum(d, 'created', 1500000000000, 4000000000000)
+        && optNum(d, 'joined', 1500000000000, 4000000000000)
+        && optStr(d, 'name', 30) && optStr(d, 'role', 30);
+    }
+
+    // ---------- a family is reachable only by someone who knows its long code ----------
+    match /families/{code} {
+      allow read, write: if false;
+
+      match /log/{id} {
+        allow get, list, delete: if okCode(code);
+        allow create, update: if okCode(code) && validLog(request.resource.data, id);
+      }
+      match /momlog/{id} {
+        allow get, list, delete: if okCode(code);
+        allow create, update: if okCode(code) && validMomLog(request.resource.data, id);
+      }
+      match /state/main {
+        allow get: if okCode(code);
+        allow create, update: if okCode(code) && validState(request.resource.data);
+      }
+      match /profile/info {
+        allow get: if okCode(code);
+        allow create, update: if okCode(code) && validProfile(request.resource.data);
+      }
+      match /mom/info {
+        allow get: if okCode(code);
+        allow create, update: if okCode(code) && validMomInfo(request.resource.data);
+      }
+      match /guests/{g} {
+        allow get, list, delete: if okCode(code);
+        allow create, update: if okCode(code) && validGuest(request.resource.data, g);
+      }
+    }
+
+    // everything else stays closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
